@@ -1,0 +1,5009 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thuisbatterij Rekentool - Solar Installatie Groep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     Solar Installatie Groep - Thuisbatterij rekentool
+     Standalone HTML, geen dependencies, embed-klaar
+     ========================================================= */
+
+  :root {
+    --green-50:  #EFFAF3;
+    --green-100: #D8F2DF;
+    --green-200: #ABE3BC;
+    --green-400: #4FBE7E;
+    --green-500: #2EA862;
+    --green-600: #1F8C50;
+    --green-700: #176B3D;
+    --green-800: #0F4A2A;
+    --green-900: #0A331E;
+
+    --ink-900: #0F1F17;
+    --ink-700: #2C3A33;
+    --ink-500: #5A6B62;
+    --ink-300: #9AA8A0;
+    --ink-100: #E5EBE7;
+    --ink-50:  #F5F8F6;
+
+    --accent-amber: #F59E0B;
+    --accent-amber-bg: #FEF3C7;
+    --accent-red: #DC2626;
+    --accent-red-bg: #FEE2E2;
+
+    --shadow-sm: 0 1px 2px rgba(15, 31, 23, 0.04), 0 1px 1px rgba(15, 31, 23, 0.02);
+    --shadow-md: 0 4px 12px rgba(15, 31, 23, 0.06), 0 1px 3px rgba(15, 31, 23, 0.04);
+    --shadow-lg: 0 12px 32px rgba(15, 31, 23, 0.08), 0 4px 12px rgba(15, 31, 23, 0.04);
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    color: var(--ink-900);
+    background: #EDF1ED;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* Oude naw-card stijl (niet meer gebruikt, behouden voor backwards compat) */
+  .naw-card {
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    width: 320px;
+    max-width: 100%;
+  }
+  .naw-card .naw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ink-100);
+  }
+  .naw-card .naw-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .naw-card .naw-title svg {
+    width: 14px;
+    height: 14px;
+  }
+  .naw-card .naw-status {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-500);
+    padding: 2px 8px;
+    background: var(--ink-50);
+    border-radius: 100px;
+  }
+  .naw-card .naw-status.filled {
+    background: var(--green-50);
+    color: var(--green-700);
+  }
+  .naw-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .naw-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .naw-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .naw-field label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .naw-field input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--ink-100);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-900);
+    background: white;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .naw-field input:focus {
+    outline: none;
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(46, 168, 98, 0.12);
+  }
+  .naw-field input::placeholder {
+    color: var(--ink-300);
+  }
+
+  .naw-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ink-100);
+  }
+  .naw-btn {
+    flex: 1;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid var(--ink-100);
+    background: white;
+    color: var(--ink-700);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .naw-btn:hover {
+    background: var(--ink-50);
+    border-color: var(--ink-300);
+  }
+  .naw-btn.primary {
+    background: var(--green-700);
+    color: white;
+    border-color: var(--green-700);
+  }
+  .naw-btn.primary:hover {
+    background: var(--green-800);
+    border-color: var(--green-800);
+  }
+  .naw-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Print versie van NAW: tonen bovenaan bij print */
+  .print-only { display: none; }
+
+  /* ============================================================
+     PRINT - Professionele 2-pagina PDF voor klantmail
+     ============================================================ */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm 14mm 14mm;
+    }
+
+    /* Browser kop/voet uit - via @page hint, gebruiker moet evt. zelf kop/voet uitzetten */
+
+    html, body {
+      background: white !important;
+      color: #0F1F17 !important;
+      font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif !important;
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* Verberg alle interactieve UI elementen */
+    .header,
+    .hero,
+    .naw-card,
+    .cta-button,
+    .badges,
+    .naw-actions,
+    .tabs,
+    .tab,
+    button[class*="tab"],
+    .contract-switcher,
+    footer.footer,
+    section.card,
+    aside,
+    .grid-main > div:not(.print-only) {
+      display: none !important;
+    }
+
+    /* Toon alleen print-only elementen */
+    .print-only {
+      display: block !important;
+    }
+
+    /* === Document-header (logo + datum) === */
+    .print-doc-header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #176B3D 0%, #0F4A2A 100%) !important;
+      color: white !important;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pdh-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pdh-mark {
+      width: 36px; height: 36px;
+      background: white !important;
+      color: #176B3D !important;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pdh-mark svg {
+      width: 22px; height: 22px;
+    }
+    .pdh-name {
+      font-size: 13pt;
+      font-weight: 800;
+      line-height: 1.1;
+      color: white !important;
+    }
+    .pdh-sub {
+      font-size: 8.5pt;
+      color: rgba(255,255,255,0.85) !important;
+      margin-top: 2px;
+    }
+    .pdh-meta {
+      text-align: right;
+      font-size: 8.5pt;
+      color: rgba(255,255,255,0.85) !important;
+    }
+    .pdh-meta strong {
+      display: block;
+      font-size: 9.5pt;
+      color: white !important;
+      font-weight: 700;
+      margin-bottom: 1px;
+    }
+
+    /* === Sectie-titels (consistent over alle blokken) === */
+    .print-section-title {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #176B3D !important;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid #176B3D;
+    }
+
+    /* === Block-wrapper (gebruikt voor sectie-inhoud) === */
+    .print-block {
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+
+    /* === Klantgegevens === */
+    #printNaw {
+      margin-bottom: 12px !important;
+    }
+    .print-naw {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 24px;
+      font-size: 9.5pt;
+    }
+    .print-naw > div {
+      padding: 3px 0;
+      border-bottom: 1px dotted #ccc;
+    }
+    .print-naw strong {
+      color: #5A6B62 !important;
+      font-weight: 600;
+      display: inline-block;
+      min-width: 95px;
+    }
+
+    /* === HERO BLOK (besparing prominent) === */
+    .print-hero {
+      background: linear-gradient(135deg, #EFFAF3 0%, #FFFFFF 100%) !important;
+      border: 2px solid #2EA862 !important;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ph-eyebrow {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #176B3D !important;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .ph-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+    .ph-main {
+      border-right: 1px solid #ABE3BC;
+      padding-right: 16px;
+    }
+    .ph-lbl {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #176B3D !important;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .ph-val {
+      font-size: 24pt;
+      font-weight: 800;
+      color: #0F4A2A !important;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .ph-val-small {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #0F4A2A !important;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .ph-sub {
+      font-size: 8.5pt;
+      color: #5A6B62 !important;
+    }
+
+    /* === SAMENSTELLING (3 specs op een rij) === */
+    .print-samenstelling {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 10px;
+      background: #F5F8F6 !important;
+      border-radius: 6px;
+      padding: 10px 12px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ps-spec {
+      text-align: center;
+    }
+    .ps-spec-lbl {
+      font-size: 8pt;
+      font-weight: 600;
+      color: #5A6B62 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .ps-spec-val {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0F1F17 !important;
+      line-height: 1.1;
+    }
+    .ps-spec-val-sm {
+      font-size: 11pt;
+    }
+    .print-samenstelling-naam {
+      margin-top: 6px;
+      font-size: 9pt;
+      color: #5A6B62 !important;
+      font-style: italic;
+      text-align: center;
+    }
+
+    /* === TABELLEN (opbrengst, investering, etc) === */
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+    }
+    .print-table td, .print-table th {
+      padding: 5px 8px;
+      vertical-align: top;
+      border-bottom: 1px solid #E5EBE7;
+    }
+    .print-table th {
+      text-align: left;
+      font-weight: 700;
+      color: #176B3D !important;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .print-table .pt-val {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+      width: 30%;
+    }
+    .print-table .pt-hint {
+      display: block;
+      font-size: 8pt;
+      font-weight: 400;
+      color: #5A6B62 !important;
+      margin-top: 1px;
+    }
+    .print-table tr.pt-totaal td {
+      border-top: 2px solid #176B3D;
+      border-bottom: none;
+      background: #EFFAF3 !important;
+      color: #0F4A2A !important;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-table tr.pt-divider td {
+      border-top: 1px solid #176B3D;
+      padding-top: 7px;
+    }
+    .print-table-compact td {
+      padding: 4px 8px;
+      font-size: 9.5pt;
+    }
+    .print-table-20jr {
+      margin-top: 4px;
+    }
+    .print-intro {
+      margin: 0 0 8px;
+      font-size: 9.5pt;
+      color: #2C3A33 !important;
+      line-height: 1.45;
+    }
+
+    /* === PAGINA-BREAK === */
+    .print-page-break {
+      page-break-before: always;
+      height: 0;
+    }
+
+    /* === BRONNEN LIJST === */
+    .print-bronnen {
+      background: #F5F8F6 !important;
+      border-radius: 6px;
+      padding: 10px 14px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 9pt;
+      line-height: 1.5;
+    }
+    .print-list li {
+      margin-bottom: 3px;
+      color: #2C3A33 !important;
+    }
+    .print-list strong {
+      color: #176B3D !important;
+    }
+
+    /* === Footer === */
+    .print-footer {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #ccc;
+      font-size: 7.5pt;
+      color: #5A6B62 !important;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .print-footer strong {
+      color: #176B3D !important;
+    }
+
+    /* page-break-helpers */
+    h1, h2, h3 { page-break-after: avoid; }
+  }
+
+  @media (max-width: 720px) {
+    .naw-card {
+      width: 100%;
+    }
+  }
+
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--green-500) 0%, var(--green-700) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+  }
+
+  .brand-mark svg { width: 24px; height: 24px; color: white; }
+
+  .brand-text { line-height: 1.1; }
+  .brand-text .name { font-size: 16px; font-weight: 700; color: var(--ink-900); }
+  .brand-text .tag  { font-size: 12px; color: var(--ink-500); margin-top: 2px; font-weight: 500; }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-700);
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); }
+
+  /* ---------- WOONSITUATIE ---------- */
+  .situatie-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .situatie-grid { grid-template-columns: 1fr; }
+  }
+  .sit-tile {
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .sit-tile .sit-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sit-tile .sit-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: white;
+    border: 1px solid var(--ink-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-700);
+    flex-shrink: 0;
+  }
+  .sit-tile .sit-icon svg { width: 14px; height: 14px; }
+  .sit-tile .sit-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-900);
+  }
+  .sit-tile .sit-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sit-opt {
+    appearance: none;
+    border: 1px solid var(--ink-100);
+    background: white;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-700);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .sit-opt:hover { border-color: var(--green-500); color: var(--green-700); }
+  .sit-opt.active {
+    background: var(--green-700);
+    color: white;
+    border-color: var(--green-700);
+  }
+
+  /* ---------- SEIZOENSBLOK ---------- */
+  .seizoen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 540px) {
+    .seizoen-grid { grid-template-columns: 1fr; }
+  }
+  .seizoen-card {
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .seizoen-card.zomer {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    border: 1px solid #FCD34D;
+  }
+  .seizoen-card.winter {
+    background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+    border: 1px solid #93C5FD;
+  }
+  .seizoen-card .sz-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .seizoen-card .sz-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .seizoen-card .sz-icon svg { width: 14px; height: 14px; }
+  .seizoen-card.zomer .sz-icon { color: #B45309; }
+  .seizoen-card.winter .sz-icon { color: #1E40AF; }
+  .seizoen-card .sz-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .seizoen-card.zomer .sz-label { color: #92400E; }
+  .seizoen-card.winter .sz-label { color: #1E3A8A; }
+  .seizoen-card .sz-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .seizoen-card.zomer .sz-value { color: #78350F; }
+  .seizoen-card.winter .sz-value { color: #1E3A8A; }
+  .seizoen-card .sz-value small {
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .seizoen-card .sz-sub {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+  .seizoen-card.zomer .sz-sub { color: #92400E; }
+  .seizoen-card.winter .sz-sub { color: #1E3A8A; }
+
+  .seizoen-advies {
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .seizoen-advies .sa-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .seizoen-advies .sa-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green-800);
+    line-height: 1;
+  }
+  .seizoen-advies .sa-value small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green-700);
+    margin-left: 3px;
+  }
+  .seizoen-advies .sa-sub {
+    font-size: 12px;
+    color: var(--ink-700);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ---------- INKLAPBARE INFO / DISCLAIMER ---------- */
+  .info-collapse,
+  .disclaimer-collapse {
+    margin-top: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--green-200);
+    background: var(--green-50);
+  }
+  .disclaimer-collapse {
+    border-color: rgba(252, 211, 77, 0.5);
+    background: rgba(254, 243, 199, 0.4);
+  }
+  .info-collapse > summary,
+  .disclaimer-collapse > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--green-800);
+    user-select: none;
+  }
+  .disclaimer-collapse > summary {
+    color: #78350F;
+  }
+  .info-collapse > summary::-webkit-details-marker,
+  .disclaimer-collapse > summary::-webkit-details-marker {
+    display: none;
+  }
+  .info-collapse > summary .ic-icon,
+  .disclaimer-collapse > summary .ic-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--green-700);
+  }
+  .disclaimer-collapse > summary .ic-icon {
+    color: #B45309;
+  }
+  .info-collapse > summary .ic-chevron,
+  .disclaimer-collapse > summary .ic-chevron {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+    color: var(--ink-500);
+    transition: transform 0.2s ease;
+  }
+  .info-collapse[open] > summary .ic-chevron,
+  .disclaimer-collapse[open] > summary .ic-chevron {
+    transform: rotate(180deg);
+  }
+  .info-collapse > summary:hover,
+  .disclaimer-collapse > summary:hover {
+    background: rgba(0, 0, 0, 0.02);
+  }
+  .info-collapse .ic-body,
+  .disclaimer-collapse .ic-body {
+    padding: 0 14px 12px 40px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink-700);
+  }
+  .disclaimer-collapse .ic-body {
+    color: #78350F;
+  }
+  .info-collapse .ic-body strong,
+  .disclaimer-collapse .ic-body strong {
+    color: var(--ink-900);
+  }
+  .disclaimer-collapse .ic-body strong {
+    color: #78350F;
+  }
+  .info-collapse .ic-body em {
+    font-style: italic;
+    color: var(--ink-900);
+    font-weight: 500;
+  }
+
+  /* ---------- WARMTEFONDS CAP WAARSCHUWING ---------- */
+  .wf-cap-warning {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(254, 226, 226, 0.5);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #7F1D1D;
+  }
+  .wf-cap-warning svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #DC2626;
+    margin-top: 2px;
+  }
+  .wf-cap-warning strong { color: #7F1D1D; }
+
+  /* ---------- STATISCHE DISCLAIMER ---------- */
+  .disclaimer-static {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(254, 243, 199, 0.4);
+    border: 1px solid rgba(252, 211, 77, 0.5);
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #78350F;
+  }
+  .disclaimer-static .ds-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #B45309;
+    margin-top: 2px;
+  }
+  .disclaimer-static .ds-body strong {
+    color: #78350F;
+  }
+
+  /* ---------- TARIEVEN 2/3-KOLOMS VERGELIJKING ---------- */
+  .vergelijk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  body[data-contract="dynamisch"] .vergelijk-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  body[data-contract="dynamisch"] .vergelijk-kolom.toekomst {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .vergelijk-grid { grid-template-columns: 1fr 1fr; }
+    body[data-contract="dynamisch"] .vergelijk-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .vergelijk-grid,
+    body[data-contract="dynamisch"] .vergelijk-grid { grid-template-columns: 1fr; }
+  }
+  .vergelijk-kolom {
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .vergelijk-kolom.toekomst {
+    border-color: #FCD34D;
+    background: linear-gradient(180deg, #FFFBEB 0%, white 60px);
+  }
+  .vergelijk-kolom.batterij {
+    border-color: var(--green-500);
+    background: linear-gradient(180deg, var(--green-50) 0%, white 60px);
+    box-shadow: 0 4px 16px rgba(46, 168, 98, 0.15);
+  }
+  .vergelijk-header {
+    padding: 12px 16px;
+    background: var(--green-50);
+    border-bottom: 1px solid var(--ink-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .vergelijk-kolom.toekomst .vergelijk-header {
+    background: var(--accent-amber-bg);
+    border-bottom-color: #FCD34D;
+  }
+  .vergelijk-kolom.batterij .vergelijk-header {
+    background: var(--green-100, #DCFCE7);
+    border-bottom-color: var(--green-500);
+  }
+  .vergelijk-header .vh-titel {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-800);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .vergelijk-kolom.toekomst .vergelijk-header .vh-titel {
+    color: #92400E;
+  }
+  .vergelijk-kolom.batterij .vergelijk-header .vh-titel {
+    color: var(--green-800);
+  }
+  .vergelijk-header .vh-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: white;
+    color: var(--ink-500);
+    border: 1px solid var(--ink-100);
+  }
+  .vergelijk-body {
+    padding: 12px 16px;
+  }
+  .vk-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: 13px;
+    border-bottom: 1px dashed var(--ink-100);
+  }
+  .vk-row:last-child { border-bottom: none; }
+  .vk-row .lbl {
+    color: var(--ink-700);
+    flex: 1;
+    padding-right: 12px;
+  }
+  .vk-row .lbl small {
+    display: block;
+    color: var(--ink-500);
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .vk-row .val {
+    font-weight: 600;
+    color: var(--ink-900);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .vk-row .val.green { color: var(--green-700); }
+  .vk-row .val.red { color: var(--accent-red-ink); }
+  .vk-row.totaal {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ink-100);
+    border-bottom: none;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .vk-row.totaal .lbl {
+    font-weight: 700;
+    color: var(--ink-900);
+  }
+  .vk-row.totaal .val {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--green-800);
+    flex-shrink: 0;
+  }
+  .vergelijk-kolom.toekomst .vk-row.totaal .val {
+    color: #92400E;
+  }
+  .vk-row.totaal .val small {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-500);
+    margin-left: 3px;
+  }
+  .vk-footer {
+    padding: 10px 16px;
+    background: var(--ink-50);
+    border-top: 1px solid var(--ink-100);
+    font-size: 12px;
+    color: var(--ink-700);
+    line-height: 1.4;
+  }
+  .vergelijk-kolom.toekomst .vk-footer {
+    background: var(--accent-amber-bg);
+    border-top-color: #FCD34D;
+    color: #92400E;
+  }
+  .vk-footer strong {
+    color: var(--ink-900);
+  }
+  .vergelijk-kolom.toekomst .vk-footer strong {
+    color: #78350F;
+  }
+
+  /* ---------- FINANCIERINGS-KIEZER ---------- */
+  .finkeuze-row {
+    margin-bottom: 14px;
+  }
+  .finkeuze-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-900);
+    margin-bottom: 8px;
+  }
+  .finkeuze-label .sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-500);
+    margin-top: 1px;
+  }
+  .finkeuze-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .finkeuze-btns { grid-template-columns: 1fr; }
+  }
+  .finkeuze-btn {
+    appearance: none;
+    border: 1px solid var(--ink-100);
+    background: white;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .finkeuze-btn:hover { border-color: var(--green-500); background: var(--green-50); }
+  .finkeuze-btn.active {
+    border-color: var(--green-700);
+    background: var(--green-50);
+    box-shadow: 0 0 0 2px rgba(46, 168, 98, 0.18);
+  }
+  .finkeuze-btn .nm {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-900);
+    line-height: 1.1;
+  }
+  .finkeuze-btn.active .nm { color: var(--green-700); }
+  .finkeuze-btn .desc {
+    font-size: 10.5px;
+    color: var(--ink-500);
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+  .wf-inkomen-toggle {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-900);
+  }
+  .wf-inkomen-toggle input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--green-700);
+    cursor: pointer;
+  }
+  .wf-inkomen-toggle label {
+    cursor: pointer;
+    flex: 1;
+  }
+  .wf-inkomen-toggle .wf-sub {
+    font-size: 11px;
+    color: var(--ink-500);
+    margin-top: 2px;
+  }
+
+  /* ---------- CONTRACT TOGGLE ---------- */
+  .contract-switcher {
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .contract-switcher .cs-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .contract-switcher .cs-label svg {
+    width: 22px;
+    height: 22px;
+    color: var(--green-700);
+    flex-shrink: 0;
+  }
+  .contract-switcher .cs-label-text .ttl {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-900);
+    line-height: 1.2;
+  }
+  .contract-switcher .cs-label-text .sub {
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-top: 2px;
+  }
+  .segmented {
+    display: inline-flex;
+    background: var(--ink-50);
+    border: 1px solid var(--ink-100);
+    border-radius: 100px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-500);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink-700); }
+  .seg-btn.active {
+    background: var(--green-700);
+    color: white;
+    box-shadow: 0 2px 6px rgba(23, 107, 61, 0.25);
+  }
+
+  /* Velden alleen tonen bij specifiek contracttype */
+  body[data-contract="dynamisch"] .show-for-vast,
+  body[data-contract="vast"] .show-for-dyn {
+    display: none !important;
+  }
+
+  /* Bij dynamisch: tabs verbergen, alleen "nu" tonen, geen 2027-waarschuwing */
+  body[data-contract="dynamisch"] .tabs {
+    display: none !important;
+  }
+  body[data-contract="dynamisch"] #panel-toekomst {
+    display: none !important;
+  }
+  body[data-contract="dynamisch"] #panel-nu {
+    display: block !important;
+  }
+
+  /* Compact info-blok voor 2027 berekening */
+  .calc-breakdown {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--ink-50);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+  .calc-breakdown code {
+    background: white;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--green-700);
+  }
+  .calc-breakdown .br-row {
+    display: flex;
+    justify-content: space-between;
+  }
+  .calc-breakdown .br-row.total {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--ink-100);
+    font-weight: 700;
+    color: var(--ink-900);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--green-700) 0%, var(--green-900) 100%);
+    border-radius: var(--radius-xl);
+    padding: 36px 40px;
+    color: white;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(79, 190, 126, 0.4) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -120px;
+    left: 30%;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(46, 168, 98, 0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  /* Hero is nu een 2-koloms grid: tekst links, NAW rechts */
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .hero-inner { max-width: 560px; }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    max-width: 520px;
+  }
+
+  /* NAW in hero - glassmorphism stijl */
+  .hero-naw {
+    position: relative;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(20px);
+  }
+  .hero-naw .naw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink-100);
+  }
+  .hero-naw .naw-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-naw .naw-title svg { width: 14px; height: 14px; }
+  .hero-naw .naw-status {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-500);
+    padding: 3px 9px;
+    background: var(--ink-50);
+    border-radius: 100px;
+  }
+  .hero-naw .naw-status.filled {
+    background: var(--green-50);
+    color: var(--green-700);
+  }
+  .hero-naw .naw-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .hero-naw .naw-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hero-naw .naw-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hero-naw .naw-field label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .hero-naw .naw-field input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--ink-100);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-900);
+    background: white;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hero-naw .naw-field input:focus {
+    outline: none;
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(46, 168, 98, 0.18);
+  }
+  .hero-naw .naw-field input::placeholder { color: var(--ink-300); }
+
+  .hero-naw .naw-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ink-100);
+  }
+  .hero-naw .naw-btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid var(--ink-100);
+    background: white;
+    color: var(--ink-700);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .hero-naw .naw-btn:hover {
+    background: var(--ink-50);
+    border-color: var(--ink-300);
+  }
+  .hero-naw .naw-btn.primary {
+    background: var(--green-700);
+    color: white;
+    border-color: var(--green-700);
+  }
+  .hero-naw .naw-btn.primary:hover {
+    background: var(--green-800);
+    border-color: var(--green-800);
+  }
+  .hero-naw .naw-btn svg { width: 12px; height: 12px; }
+
+  /* ---------- LAYOUT ---------- */
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .hero { padding: 28px 24px; }
+    .hero h1 { font-size: 28px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  /* ---------- CARDS ---------- */
+  .card {
+    background: #F5F8F6;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--ink-100);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--ink-100);
+    background: #EDF1ED;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-header .icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--green-50);
+    color: var(--green-700);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-header .icon svg { width: 18px; height: 18px; }
+  .card-header h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .card-header .sub { font-size: 12px; color: var(--ink-500); margin-top: 2px; font-weight: 500; }
+
+  .card-body { padding: 20px 24px 24px; }
+
+  /* ---------- FORM FIELDS ---------- */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+  }
+  .field-label {
+    display: flex;
+    flex-direction: column;
+  }
+  .field-label .lbl { font-size: 13px; font-weight: 600; color: var(--ink-900); line-height: 1.3; }
+  .field-label .hint { font-size: 11px; color: var(--ink-500); margin-top: 2px; line-height: 1.4; }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 10px 60px 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-900);
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-sm);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.15s ease;
+    -moz-appearance: textfield;
+  }
+  /* Smallere padding voor velden met korte units (€, %, kWh) */
+  .input-wrap input[data-unit="short"] {
+    padding-right: 44px;
+  }
+  .input-wrap input::-webkit-outer-spin-button,
+  .input-wrap input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .input-wrap input::placeholder {
+    color: var(--ink-300);
+    font-weight: 500;
+  }
+  .input-wrap input:hover { border-color: var(--ink-300); }
+  .input-wrap input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(46, 168, 98, 0.15);
+  }
+  .input-wrap .unit {
+    position: absolute;
+    right: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-500);
+    pointer-events: none;
+  }
+
+  /* Read-only computed row */
+  .field-readonly .input-wrap input {
+    background: white;
+    border: 1px dashed var(--ink-100);
+    color: var(--green-700);
+    cursor: default;
+  }
+  .field-readonly .input-wrap input:hover {
+    background: white;
+    border-color: var(--ink-100);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--ink-100);
+    margin: 6px 0;
+  }
+
+  /* ---------- TABS ---------- */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--ink-50);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-500);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { color: var(--ink-900); }
+  .tab.active {
+    background: white;
+    color: var(--green-700);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- SUMMARY (right column) ---------- */
+  .summary-card {
+    background: linear-gradient(180deg, var(--green-700) 0%, var(--green-800) 100%);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 28px 24px 24px;
+    position: sticky;
+    top: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(79, 190, 126, 0.3) 0%, transparent 70%);
+  }
+  .summary-card-inner { position: relative; z-index: 1; }
+  .summary-card .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-200);
+    margin-bottom: 8px;
+  }
+  .summary-card h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .savings-block {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .savings-block .label {
+    font-size: 12px;
+    color: var(--green-200);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .savings-block .value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .savings-block .range {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .savings-block.featured {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ink-900);
+    border-color: rgba(255, 255, 255, 1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+  .savings-block.featured .label { color: var(--green-700); }
+  .savings-block.featured .value { color: var(--green-800); }
+  .savings-block.featured .range { color: var(--ink-500); }
+
+  .tvt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .tvt-cell {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .tvt-cell .lbl {
+    font-size: 11px;
+    color: var(--green-200);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .tvt-cell .num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tvt-cell .num small {
+    font-size: 12px;
+    color: var(--green-200);
+    font-weight: 500;
+    margin-left: 2px;
+  }
+
+  /* ---------- COMPARISON (kosten zonder/met) ---------- */
+  .comp-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 13px;
+    border-bottom: 1px dashed var(--ink-100);
+  }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-row.total {
+    border-bottom: none;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink-100);
+  }
+  .comp-row.total .lbl { font-weight: 700; color: var(--ink-900); font-size: 14px; }
+  .comp-row.total .val { font-weight: 700; font-size: 16px; color: var(--green-700); }
+  .comp-row .lbl { color: var(--ink-700); font-weight: 500; }
+  .comp-row .val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-900); }
+  .comp-row .val small { font-size: 11px; color: var(--ink-500); font-weight: 500; margin-left: 4px; }
+
+  /* ---------- INFO BAR ---------- */
+  .info-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--green-50);
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--green-800);
+    line-height: 1.5;
+  }
+  .info-bar svg { width: 16px; height: 16px; color: var(--green-600); flex-shrink: 0; margin-top: 1px; }
+  .info-bar strong { color: var(--green-900); font-weight: 700; }
+
+  /* ---------- FOOTER ---------- */
+  .footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ink-100);
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-500);
+    line-height: 1.6;
+  }
+  .footer a { color: var(--green-700); text-decoration: none; font-weight: 600; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ---------- CTA ---------- */
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 20px;
+    background: white;
+    color: var(--green-800);
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-decoration: none;
+  }
+  .cta-button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15); }
+  .cta-button:active { transform: translateY(0); }
+
+  /* ---------- TWO-COL inputs (smaller screens) ---------- */
+  @media (max-width: 480px) {
+    .field { grid-template-columns: 1fr; gap: 6px; }
+    .input-wrap input { text-align: left; padding-left: 12px; padding-right: 50px; }
+    .container { padding: 20px 16px 48px; }
+    .hero { padding: 24px 20px; border-radius: var(--radius-lg); }
+    .hero h1 { font-size: 24px; }
+    .hero-naw { padding: 14px 16px; }
+    .hero-naw .naw-row { grid-template-columns: 1fr; }
+  }
+    .card-body { padding: 16px 18px 20px; }
+  }
+
+
+  /* ---------- ONBALANSMARKT-DATA SECTIE (nieuw) ---------- */
+
+  /* Dynamische hero-tegel met cijfer voor gekozen samenstelling */
+  .onb-hero {
+    background: linear-gradient(135deg, var(--green-50) 0%, white 60%);
+    border: 2px solid var(--green-500);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+  }
+  .onb-hero.onb-hero-specifiek {
+    border-color: var(--green-600);
+    background: linear-gradient(135deg, var(--green-100) 0%, var(--green-50) 60%);
+  }
+  .onb-hero-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .onb-hero-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--green-800);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .onb-hero-sub {
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.4;
+  }
+
+  .onb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .onb-stat {
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .onb-stat-label {
+    font-size: 12px;
+    color: var(--ink-500);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .onb-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--green-800);
+    line-height: 1.1;
+  }
+  .onb-stat-sub {
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-top: 4px;
+  }
+
+  .onb-table-wrap {
+    background: var(--ink-50);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .onb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .onb-table thead th {
+    text-align: left;
+    color: var(--ink-700);
+    font-weight: 700;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--green-200);
+    background: white;
+  }
+  .onb-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--ink-100);
+    color: var(--ink-700);
+  }
+  .onb-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .onb-table tbody tr.onb-highlight {
+    background: var(--green-50);
+  }
+  .onb-table tbody tr.onb-highlight td {
+    font-weight: 600;
+    color: var(--green-800);
+  }
+  .onb-table tbody tr:not(.onb-highlight):hover {
+    background: white;
+  }
+  .onb-table-note {
+    font-size: 12px;
+    color: var(--ink-500);
+    margin: 10px 0 0;
+    font-style: italic;
+  }
+
+  .onb-saturation {
+    display: flex;
+    gap: 14px;
+    background: var(--accent-amber-bg);
+    border: 1px solid var(--accent-amber);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .onb-saturation-icon {
+    color: var(--accent-amber);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .onb-saturation-body strong {
+    display: block;
+    color: var(--ink-900);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .onb-saturation-body p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+
+  /* ---------- 20-JAARS RENDEMENT SECTIE (dynamisch single-card) ---------- */
+  
+  /* Fallback wanneer geen samenstelling gekozen */
+  .rendement-leeg {
+    display: flex;
+    gap: 14px;
+    background: var(--ink-50);
+    border: 1px dashed var(--ink-300);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    color: var(--ink-700);
+  }
+  .rendement-leeg svg {
+    flex-shrink: 0;
+    color: var(--ink-500);
+    margin-top: 2px;
+  }
+  .rendement-leeg strong {
+    display: block;
+    color: var(--ink-900);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .rendement-leeg p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Actieve weergave */
+  .rendement-single {
+    background: linear-gradient(135deg, var(--green-50) 0%, white 100%);
+    border: 2px solid var(--green-500);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .rs-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--green-200);
+  }
+  .rs-titel {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-800);
+    margin-bottom: 2px;
+  }
+  .rs-subtitel {
+    font-size: 12px;
+    color: var(--ink-500);
+  }
+
+  /* Hero: multiplier + 2 stats */
+  .rs-hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .rs-mult-block {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--green-200);
+  }
+  .rs-mult-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .rs-mult-val {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--green-800);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .rs-mult-sub {
+    font-size: 12px;
+    color: var(--ink-700);
+    line-height: 1.4;
+  }
+  .rs-mult-sub span {
+    font-weight: 700;
+    color: var(--green-800);
+  }
+  .rs-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rs-stat {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    border: 1px solid var(--green-200);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .rs-stat-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .rs-stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green-800);
+    line-height: 1;
+  }
+
+  /* Tijdlijn cumulatieve opbrengst */
+  .rs-tijdlijn-titel {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  .rs-tijdlijn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .rs-tl-item {
+    background: white;
+    border: 1px solid var(--green-200);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rs-tl-jaar {
+    font-size: 13px;
+    color: var(--ink-700);
+    font-weight: 600;
+  }
+  .rs-tl-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--green-800);
+  }
+
+  .rendement-aannames {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.6;
+  }
+  .rendement-aannames li {
+    margin-bottom: 4px;
+  }
+
+  @media (max-width: 720px) {
+    .onb-grid { grid-template-columns: 1fr; }
+    .rs-hero { grid-template-columns: 1fr; }
+    .rs-mult-val { font-size: 48px; }
+    .rs-tijdlijn-grid { grid-template-columns: 1fr; }
+  }
+
+
+
+  /* ---------- CONFIG-SELECTOR (samenstelling-keuze) ---------- */
+  .config-block {
+    margin-top: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--green-50) 0%, white 100%);
+    border: 2px solid var(--green-400);
+    border-radius: var(--radius-lg);
+  }
+  .config-header {
+    margin-bottom: 16px;
+  }
+  .config-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-800);
+    margin-bottom: 4px;
+  }
+  .config-sub {
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+
+  .config-profiel-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: white;
+    border-radius: var(--radius-md);
+  }
+  .config-profiel-label .lbl {
+    display: block;
+    font-weight: 700;
+    color: var(--ink-900);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .config-profiel-label .hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-500);
+  }
+  .config-profiel-btns {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .config-prof-btn {
+    padding: 6px 10px;
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-700);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .config-prof-btn:hover {
+    border-color: var(--green-400);
+    color: var(--green-700);
+  }
+  .config-prof-btn.active {
+    background: var(--green-600);
+    border-color: var(--green-600);
+    color: white;
+  }
+
+  .config-select-wrap {
+    position: relative;
+  }
+  .config-select {
+    width: 100%;
+    padding: 12px 14px;
+    background: white;
+    border: 2px solid var(--green-400);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-900);
+    cursor: pointer;
+    font-family: inherit;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F8C50' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+    padding-right: 40px;
+  }
+  .config-select:focus {
+    outline: none;
+    border-color: var(--green-600);
+    box-shadow: 0 0 0 3px rgba(31, 140, 80, 0.15);
+  }
+
+  /* Resultaat-paneel */
+  .config-resultaat {
+    margin-top: 18px;
+    padding: 18px;
+    background: white;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--green-200);
+  }
+  .config-result-naam {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green-800);
+    text-align: center;
+    padding: 10px 12px;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .config-result-head {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink-100);
+  }
+  .config-result-spec {
+    text-align: center;
+  }
+  .config-spec-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--ink-500);
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .config-spec-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--green-800);
+    line-height: 1;
+  }
+  .config-spec-value small {
+    font-size: 13px;
+    color: var(--ink-500);
+    margin-left: 4px;
+    font-weight: 600;
+  }
+
+  .config-section-title {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .config-jaar1-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .config-component {
+    padding: 12px;
+    background: var(--ink-50);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ink-100);
+  }
+  .config-component.cc-onbalans {
+    background: linear-gradient(135deg, var(--accent-amber-bg) 0%, white 100%);
+    border-color: var(--accent-amber);
+  }
+  .config-component.cc-totaal {
+    background: linear-gradient(135deg, var(--green-100) 0%, var(--green-50) 100%);
+    border: 2px solid var(--green-500);
+  }
+  .cc-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .cc-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-900);
+    line-height: 1;
+  }
+  .config-component.cc-totaal .cc-value {
+    color: var(--green-800);
+    font-size: 20px;
+  }
+  .cc-sub {
+    font-size: 10px;
+    color: var(--ink-500);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .config-20jr-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .config-20jr-item {
+    padding: 12px;
+    background: var(--ink-50);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ink-100);
+    text-align: center;
+  }
+  .config-20jr-item.c20-featured {
+    background: linear-gradient(135deg, var(--green-600), var(--green-700));
+    border-color: var(--green-700);
+  }
+  .c20-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+  }
+  .config-20jr-item.c20-featured .c20-label {
+    color: var(--green-100);
+  }
+  .c20-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink-900);
+    line-height: 1;
+  }
+  .config-20jr-item.c20-featured .c20-value {
+    color: white;
+    font-size: 26px;
+  }
+  .c20-value small {
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-left: 3px;
+    font-weight: 600;
+  }
+  .config-20jr-item.c20-featured .c20-value small {
+    color: var(--green-100);
+  }
+
+  .config-disclaimer {
+    padding: 12px;
+    background: var(--ink-50);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+  .config-disclaimer strong {
+    color: var(--ink-900);
+  }
+
+  @media (max-width: 720px) {
+    .config-profiel-row { grid-template-columns: 1fr; }
+    .config-profiel-btns { justify-content: stretch; }
+    .config-prof-btn { flex: 1; min-width: 0; }
+    .config-result-head { grid-template-columns: 1fr; gap: 16px; }
+    .config-jaar1-grid { grid-template-columns: 1fr 1fr; }
+    .config-20jr-grid { grid-template-columns: 1fr 1fr; }
+    .config-spec-value { font-size: 24px; }
+  }
+
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">
+        <!-- Sun + battery icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="name">Solar Installatie Groep</div>
+        <div class="tag">Thuisbatterij rekentool</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge"><span class="dot"></span>InstallQ gecertificeerd</span>
+      <span class="badge"><span class="dot"></span>10.000+ klanten</span>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       PRINT-ONLY ELEMENTEN - alleen zichtbaar in PDF/print
+       ============================================================ -->
+
+  <!-- ============================================================
+       PRINT-ONLY: PAGINA 1 - KLANT-OVERZICHT
+       ============================================================ -->
+
+  <!-- Document hoofd met logo en datum -->
+  <div class="print-only print-doc-header" id="printDocHeader">
+    <div class="pdh-brand">
+      <div class="pdh-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pdh-name">Solar Installatie Groep</div>
+        <div class="pdh-sub">Persoonlijk thuisbatterij-overzicht</div>
+      </div>
+    </div>
+    <div class="pdh-meta">
+      <strong>Datum</strong>
+      <span id="pdhDatum">-</span>
+    </div>
+  </div>
+
+  <!-- Klantgegevens -->
+  <div class="print-only" id="printNaw">
+    <div class="print-section-title">Klantgegevens</div>
+    <div class="print-naw">
+      <div><strong>Naam</strong> <span id="prNaam">-</span></div>
+      <div><strong>Telefoon</strong> <span id="prTel">-</span></div>
+      <div><strong>Adres</strong> <span id="prAdres">-</span></div>
+      <div><strong>E-mail</strong> <span id="prEmail">-</span></div>
+      <div style="grid-column: 1 / -1;"><strong>Postcode + plaats</strong> <span id="prPlaats">-</span></div>
+    </div>
+  </div>
+
+  <!-- HERO: Besparing prominent -->
+  <div class="print-only print-hero" id="printHero">
+    <div class="ph-eyebrow">Jouw resultaat met de gekozen thuisbatterij</div>
+    <div class="ph-grid">
+      <div class="ph-main">
+        <div class="ph-lbl">Besparing per jaar</div>
+        <div class="ph-val">€ <span id="phJaar">-</span></div>
+        <div class="ph-sub">€ <span id="phMnd">-</span> per maand</div>
+      </div>
+      <div class="ph-cell">
+        <div class="ph-lbl">Terugverdientijd</div>
+        <div class="ph-val-small"><span id="phTvt">-</span> jaar</div>
+        <div class="ph-sub">incl. degradatie en marktverzadiging</div>
+      </div>
+      <div class="ph-cell">
+        <div class="ph-lbl">20-jaars opbrengst</div>
+        <div class="ph-val-small"><span id="phMult">-</span>×</div>
+        <div class="ph-sub">multiplier op investering</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEKOZEN SAMENSTELLING -->
+  <div class="print-only print-block" id="printSamenstelling">
+    <div class="print-section-title">Gekozen samenstelling</div>
+    <div class="print-samenstelling">
+      <div class="ps-spec">
+        <div class="ps-spec-lbl">Omvormer</div>
+        <div class="ps-spec-val"><span id="prOmvormer">-</span> kW</div>
+      </div>
+      <div class="ps-spec">
+        <div class="ps-spec-lbl">Batterij</div>
+        <div class="ps-spec-val"><span id="prBatterij">-</span> kWh</div>
+      </div>
+      <div class="ps-spec">
+        <div class="ps-spec-lbl">Verbruiksniveau</div>
+        <div class="ps-spec-val ps-spec-val-sm" id="prNiveau">-</div>
+      </div>
+    </div>
+    <div class="print-samenstelling-naam" id="prSamLabel">-</div>
+  </div>
+
+  <!-- JAAR-1 OPBRENGST-COMPONENTEN -->
+  <div class="print-only print-block">
+    <div class="print-section-title">Jaar 1 - opbrengstcomponenten</div>
+    <table class="print-table">
+      <tr>
+        <td>Zelfconsumptie <span class="pt-hint">bespaarde inkoop door batterij</span></td>
+        <td class="pt-val">€ <span id="prZc">-</span></td>
+      </tr>
+      <tr>
+        <td>EPEX day-ahead handel <span class="pt-hint">slim laden/ontladen op marktprijs</span></td>
+        <td class="pt-val">€ <span id="prEpex">-</span></td>
+      </tr>
+      <tr>
+        <td>Onbalansmarkt <span class="pt-hint">verwachte opbrengst op basis van batterij-capaciteit</span></td>
+        <td class="pt-val">€ <span id="prOnb">-</span></td>
+      </tr>
+      <tr class="pt-totaal">
+        <td><strong>Totaal jaar 1</strong></td>
+        <td class="pt-val"><strong>€ <span id="prTotJ1">-</span></strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- INVESTERING + FINANCIERING -->
+  <div class="print-only print-block">
+    <div class="print-section-title">Investering en financiering</div>
+    <table class="print-table">
+      <tr>
+        <td>Offerteprijs incl. btw</td>
+        <td class="pt-val">€ <span id="prOfferte">-</span></td>
+      </tr>
+      <tr>
+        <td>Btw-teruggave (max € 2.495)</td>
+        <td class="pt-val">− € <span id="prBtwTerug">-</span></td>
+      </tr>
+      <tr class="pt-divider">
+        <td><strong>Effectieve prijs na btw-teruggave</strong></td>
+        <td class="pt-val"><strong>€ <span id="prPrijsNaBtw">-</span></strong></td>
+      </tr>
+      <tr id="prFinRow1" style="display:none;">
+        <td>Eigen inbreng</td>
+        <td class="pt-val">€ <span id="prEigen">-</span></td>
+      </tr>
+      <tr id="prFinRow2" style="display:none;">
+        <td>Te financieren bedrag</td>
+        <td class="pt-val">€ <span id="prTeFin">-</span></td>
+      </tr>
+      <tr id="prFinRow3" style="display:none;">
+        <td>Maandbedrag financiering <span class="pt-hint">15 jaar looptijd, rente <span id="prRente">-</span>%</span></td>
+        <td class="pt-val">€ <span id="prMaand">-</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ============================================================
+       PRINT-ONLY: PAGINA 2 - ONDERBOUWING
+       ============================================================ -->
+  <div class="print-only print-page-break"></div>
+
+  <div class="print-only print-doc-header" id="printDocHeader2">
+    <div class="pdh-brand">
+      <div class="pdh-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pdh-name">Solar Installatie Groep</div>
+        <div class="pdh-sub">Onderbouwing - 20-jaars rendement &amp; bronnen</div>
+      </div>
+    </div>
+    <div class="pdh-meta">
+      <strong>Pagina 2 van 2</strong>
+      <span id="pdhDatum2">-</span>
+    </div>
+  </div>
+
+  <!-- 20-JAARS RENDEMENT TABEL -->
+  <div class="print-only print-block">
+    <div class="print-section-title">20-jaars cumulatief rendement</div>
+    <p class="print-intro">Een thuisbatterij gaat doorgaans 20 jaar mee. Hieronder zie je het verwachte cumulatieve rendement, inclusief 3% energieprijsinflatie per jaar, batterij-degradatie en marktverzadiging op de onbalansmarkt.</p>
+    <table class="print-table print-table-20jr">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Cumulatief</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Break-even moment</td>
+          <td class="pt-val"><span id="prBE">-</span> jaar</td>
+        </tr>
+        <tr>
+          <td>Cumulatieve opbrengst na 10 jaar</td>
+          <td class="pt-val">€ <span id="prCum10">-</span></td>
+        </tr>
+        <tr>
+          <td>Cumulatieve opbrengst na 20 jaar</td>
+          <td class="pt-val">€ <span id="prCum20">-</span></td>
+        </tr>
+        <tr class="pt-totaal">
+          <td><strong>Netto winst over 20 jaar</strong> (cumulatief minus investering)</td>
+          <td class="pt-val"><strong>€ <span id="prNettoWinst">-</span></strong></td>
+        </tr>
+        <tr class="pt-divider">
+          <td><strong>Multiplier op investering</strong></td>
+          <td class="pt-val"><strong><span id="prMult2">-</span>×</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- WOONSITUATIE COMPACT -->
+  <div class="print-only print-block">
+    <div class="print-section-title">Jouw woonsituatie</div>
+    <table class="print-table print-table-compact">
+      <tr>
+        <td>Zonnepanelen opbrengst</td>
+        <td class="pt-val"><span id="prOpgewekt">-</span> kWh per jaar</td>
+      </tr>
+      <tr>
+        <td>Teruglevering aan het net</td>
+        <td class="pt-val"><span id="prTeruglev">-</span> kWh per jaar</td>
+      </tr>
+      <tr>
+        <td>Verbruik op de jaarnota</td>
+        <td class="pt-val"><span id="prVerbruik">-</span> kWh per jaar</td>
+      </tr>
+      <tr>
+        <td>Hoofdverwarming</td>
+        <td class="pt-val" id="prWp">-</td>
+      </tr>
+      <tr>
+        <td>Elektrische auto</td>
+        <td class="pt-val" id="prEv">-</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- BRONNEN + MODELAANNAMES -->
+  <div class="print-only print-block print-bronnen">
+    <div class="print-section-title">Bronnen en modelaannames</div>
+    <ul class="print-list">
+      <li><strong>Onbalansopbrengst:</strong> theoretisch model op basis van batterij-capaciteit en omvormer-snelheid (plafond € 2.000/jaar omdat één batterij max ~2 cycli per dag kan draaien). Gevalideerd tegen 661 echte installaties op onbalansmarkt.com (2025).</li>
+      <li><strong>EPEX day-ahead:</strong> 24.746 ENTSO-E datapunten van de Nederlandse stroommarkt 2025-2026.</li>
+      <li><strong>Inflatie:</strong> 3% per jaar op energieprijs (conservatief CPI-gemiddelde lange termijn).</li>
+      <li><strong>Batterij-degradatie:</strong> lineaire afname naar 70% capaciteit in jaar 17 (584 cycli per jaar, conform Solis-garantie).</li>
+      <li><strong>Marktverzadiging onbalans:</strong> opbrengst neemt af van 100% in jaar 1 naar 35% in jaar 10 (bron: DNV, CE Delft, Frank Energie Q1 2025) door utility-scale batterijen, EV-fleets, TenneT 5-min update en Europese Picasso-koppeling.</li>
+      <li><strong>Btw-teruggave:</strong> maximum € 2.495 per particulier (KOR-regeling). Wij begeleiden de aanvraag.</li>
+    </ul>
+  </div>
+
+  <!-- Print-only footer met disclaimer en bedrijfsgegevens -->
+  <div class="print-only print-footer">
+    <p style="margin: 0 0 4px;"><strong>Disclaimer:</strong> Indicatieve berekening op basis van de ingevoerde gegevens en marktdata. Werkelijke besparingen variëren met je energiecontract, marktprijzen, gebruikspatroon en eventuele meerwerkkosten bij installatie. Aan deze berekening kunnen geen rechten worden ontleend.</p>
+    <p style="margin: 0;"><strong>Solar Installatie Groep</strong> · solarinstallatiegroep.nl · InstallQ gecertificeerd</p>
+  </div>
+
+  <!-- CONTRACT TYPE + MODUS SWITCHER -->
+  <div class="contract-switcher">
+    <div class="cs-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="9" y1="13" x2="15" y2="13"/>
+        <line x1="9" y1="17" x2="15" y2="17"/>
+      </svg>
+      <div class="cs-label-text">
+        <div class="ttl">Type energiecontract</div>
+        <div class="sub">Bepaalt hoe je besparing wordt berekend</div>
+      </div>
+    </div>
+    <div class="segmented" role="tablist">
+      <button type="button" class="seg-btn active" data-contract="vast">Vast / variabel contract</button>
+      <button type="button" class="seg-btn" data-contract="dynamisch">Dynamisch contract</button>
+    </div>
+  </div>
+
+  <!-- HERO + NAW -->
+  <section class="hero">
+    <div class="hero-grid">
+      <!-- Tekst links -->
+      <div class="hero-inner">
+        <div class="hero-eyebrow" id="heroEyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span id="heroEyebrowText">Vanaf 2027 vervalt de salderingsregeling</span>
+        </div>
+        <h1>Bereken je besparing met een thuisbatterij</h1>
+        <p id="heroIntro">Zie binnen 30 seconden hoeveel je per jaar bespaart, wat je terugverdientijd is en wat het maandbedrag wordt bij financiering. Vul je eigen verbruik en offerteprijs in voor een persoonlijk rekenresultaat.</p>
+      </div>
+
+      <!-- NAW gegevens rechts -->
+      <div class="hero-naw" id="nawCard">
+        <div class="naw-header">
+          <div class="naw-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Klantgegevens
+          </div>
+          <div class="naw-status" id="nawStatus">Niet ingevuld</div>
+        </div>
+        <div class="naw-grid">
+          <div class="naw-field">
+            <label for="nawNaam">Naam</label>
+            <input type="text" id="nawNaam" placeholder="Voor- en achternaam" autocomplete="name">
+          </div>
+          <div class="naw-field">
+            <label for="nawAdres">Adres</label>
+            <input type="text" id="nawAdres" placeholder="Straat en huisnummer" autocomplete="street-address">
+          </div>
+          <div class="naw-row">
+            <div class="naw-field">
+              <label for="nawPostcode">Postcode</label>
+              <input type="text" id="nawPostcode" placeholder="1234 AB" autocomplete="postal-code" maxlength="7">
+            </div>
+            <div class="naw-field">
+              <label for="nawPlaats">Woonplaats</label>
+              <input type="text" id="nawPlaats" placeholder="Plaatsnaam" autocomplete="address-level2">
+            </div>
+          </div>
+          <div class="naw-row">
+            <div class="naw-field">
+              <label for="nawTel">Telefoon</label>
+              <input type="tel" id="nawTel" placeholder="06 12345678" autocomplete="tel">
+            </div>
+            <div class="naw-field">
+              <label for="nawEmail">E-mail</label>
+              <input type="email" id="nawEmail" placeholder="naam@voorbeeld.nl" autocomplete="email">
+            </div>
+          </div>
+        </div>
+        <div class="naw-actions">
+          <button type="button" class="naw-btn" id="nawClear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Wissen
+          </button>
+          <button type="button" class="naw-btn primary" id="nawPrint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Printen / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <div class="grid-main">
+
+    <!-- LEFT COLUMN: INPUT CARDS -->
+    <div>
+
+      <!-- ZONNEPANELEN -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Jouw zonnepanelen & verbruik</h2>
+            <div class="sub">Vul de waardes in van je jaarafrekening</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-group">
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Totaal opgewekte energie</span>
+                <span class="hint">Jaaropbrengst van je zonnepanelen</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="opgewekt" placeholder="bijv. 4500" step="50" min="0">
+                <span class="unit">kWh</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Teruggeleverd aan het net</span>
+                <span class="hint">Doorgaans circa 70% van de opwek</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="teruglevering" placeholder="bijv. 3150" step="50" min="0">
+                <span class="unit">kWh</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Verbruik op de jaarnota</span>
+                <span class="hint">Stroom afgenomen van energiemaatschappij</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="verbruik" placeholder="bijv. 3500" step="50" min="0">
+                <span class="unit">kWh</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Percentage teruggeleverd aan het net</span>
+                <span class="hint">Teruglevering ÷ opwek · gangbaar 60 - 75%</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="pctTeruggeleverd" value="0" readonly>
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Percentage direct verbruikt</span>
+                <span class="hint">Wat je meteen gebruikt van je opwek · gangbaar 25 - 40%</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="pctDirectVerbruik" value="0" readonly>
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Direct verbruik uit zonnepanelen</span>
+                <span class="hint">Wordt automatisch berekend</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="directVerbruik" value="1.350" readonly>
+                <span class="unit">kWh</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Totaal verbruik</span>
+                <span class="hint">Zonnepanelen + energiemaatschappij</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="totaalVerbruik" value="4.850" readonly>
+                <span class="unit">kWh</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOUW WOONSITUATIE -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Jouw woonsituatie</h2>
+            <div class="sub">Bepaalt de juiste batterijcapaciteit voor zomer en winter</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="situatie-grid">
+
+            <!-- Airco -->
+            <div class="sit-tile">
+              <div class="sit-head">
+                <div class="sit-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12h20M5 7h14M5 17h14M9 4l-2 3M15 4l2 3M9 20l-2-3M15 20l2-3"/>
+                  </svg>
+                </div>
+                <div class="sit-title">Airco / lucht-lucht WP</div>
+              </div>
+              <div class="sit-opts" data-group="airco">
+                <button type="button" class="sit-opt active" data-val="none">Geen</button>
+                <button type="button" class="sit-opt" data-val="koel">Alleen koelen</button>
+                <button type="button" class="sit-opt" data-val="warm">Alleen verwarmen</button>
+                <button type="button" class="sit-opt" data-val="beide">Koelen + verwarmen</button>
+              </div>
+            </div>
+
+            <!-- Warmtepomp -->
+            <div class="sit-tile">
+              <div class="sit-head">
+                <div class="sit-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M2 12h6m8 0h6M4.93 19.07l4.24-4.24m5.66-5.66l4.24-4.24"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </div>
+                <div class="sit-title">Hoofdverwarming</div>
+              </div>
+              <div class="sit-opts sit-opts-2x2" data-group="wp">
+                <button type="button" class="sit-opt active" data-val="none">Gas (CV-ketel)</button>
+                <button type="button" class="sit-opt" data-val="hybride">Hybride warmtepomp</button>
+                <button type="button" class="sit-opt" data-val="full">Volledig elektrische warmtepomp</button>
+                <button type="button" class="sit-opt" data-val="elec-anders">Anders elektrisch</button>
+              </div>
+            </div>
+
+            <!-- Elektrische auto -->
+            <div class="sit-tile">
+              <div class="sit-head">
+                <div class="sit-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9l3-5h12l3 5v6a2 2 0 0 1-2 2M5 17v2M19 17v2"/>
+                    <circle cx="7.5" cy="13.5" r="1.5"/>
+                    <circle cx="16.5" cy="13.5" r="1.5"/>
+                  </svg>
+                </div>
+                <div class="sit-title">Elektrische auto</div>
+              </div>
+              <div class="sit-opts" data-group="ev">
+                <button type="button" class="sit-opt active" data-val="none">Geen</button>
+                <button type="button" class="sit-opt" data-val="dag">Overdag laden</button>
+                <button type="button" class="sit-opt" data-val="nacht">'s Nachts laden</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ZOMER / WINTER BEHOEFTE + COMFORT -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Benodigde batterijcapaciteit</h2>
+            <div class="sub">Zomer- en winterbehoefte op basis van jouw situatie</div>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="seizoen-grid">
+            <!-- Zomer -->
+            <div class="seizoen-card zomer">
+              <div class="sz-head">
+                <div class="sz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                  </svg>
+                </div>
+                <div class="sz-label">Zomerbehoefte</div>
+              </div>
+              <div class="sz-value"><span id="zomerKwh">-</span><small>kWh</small></div>
+              <div class="sz-sub" id="zomerUitleg">Opslag van zonneoverschot voor 's avonds en 's nachts</div>
+            </div>
+
+            <!-- Winter -->
+            <div class="seizoen-card winter">
+              <div class="sz-head">
+                <div class="sz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12h20M12 2l3 3M12 2l-3 3M12 22l3-3M12 22l-3-3M5 5l14 14M19 5L5 19"/>
+                  </svg>
+                </div>
+                <div class="sz-label">Winterbehoefte</div>
+              </div>
+              <div class="sz-value"><span id="winterKwh">-</span><small>kWh</small></div>
+              <div class="sz-sub" id="winterUitleg">Inkopen op goedkope nachturen via dynamisch contract</div>
+            </div>
+          </div>
+
+          <div class="seizoen-advies">
+            <div class="sa-label">Onze aanbeveling (incl. 10% buffer)</div>
+            <div class="sa-value"><span id="aanbevolenKwh">-</span><small>kWh</small></div>
+            <div class="sa-sub" id="aanbevolenUitleg">-</div>
+
+          <!-- ====================================================== -->
+          <!-- KIES SAMENSTELLING (nieuw) - Solar Installatie Groep   -->
+          <!-- ====================================================== -->
+          <div class="config-block">
+            <div class="config-header">
+              <div class="config-title">Kies een samenstelling van Solar Installatie Groep</div>
+              <div class="config-sub">Selecteer een van onze 10 standaard-configuraties. Onze database toont meteen de verwachte onbalansopbrengst en het 20-jaars cumulatief rendement, automatisch berekend uit jouw woonsituatie hierboven.</div>
+            </div>
+
+            <!-- Dropdown samenstellingen -->
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Samenstelling</span>
+                <span class="hint">10 standaard-configuraties van Solar Installatie Groep</span>
+              </div>
+              <div class="config-select-wrap">
+                <select id="configSelect" class="config-select">
+                  <option value="">-- Selecteer een samenstelling --</option>
+                  <option value="0">1-Fase GoodWe 3,6 kW + 10 kWh</option>
+                  <option value="1">3-Fase Solis 5 kW + 10 kWh</option>
+                  <option value="2">3-Fase Solis 8 kW + 20 kWh</option>
+                  <option value="3">3-Fase Solis 8 kW + 23 kWh</option>
+                  <option value="4">3-Fase Solis 10 kW + 23 kWh ⭐</option>
+                  <option value="5">3-Fase Solis 8 kW + 30,7 kWh</option>
+                  <option value="6">3-Fase Solis 10 kW + 30,7 kWh ⭐</option>
+                  <option value="7">3-Fase Solis 10 kW + 38,4 kWh</option>
+                  <option value="8">3-Fase Solis 10 kW + 46,1 kWh</option>
+                  <option value="9">3-Fase Solis 20 kW + 61,4 kWh</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Resultaat-paneel (verschijnt na keuze) -->
+            <div id="configResultaat" class="config-resultaat" style="display:none;">
+
+              <!-- Header met gekozen specs -->
+              <div class="config-result-naam" id="configResultNaam">-</div>
+              <div class="config-result-head">
+                <div class="config-result-spec">
+                  <div class="config-spec-label">Omvormer</div>
+                  <div class="config-spec-value"><span id="configOmvormer">-</span><small>kW</small></div>
+                </div>
+                <div class="config-result-spec">
+                  <div class="config-spec-label">Batterij</div>
+                  <div class="config-spec-value"><span id="configBatterij">-</span><small>kWh</small></div>
+                </div>
+                <div class="config-result-spec">
+                  <div class="config-spec-label">Verbruiksniveau</div>
+                  <div class="config-spec-value" style="font-size: 18px;"><span id="configProfiel">-</span></div>
+                </div>
+              </div>
+
+              <!-- Jaar 1 opbrengst-breakdown -->
+              <h4 class="config-section-title">Jaar 1 - werkelijke opbrengst-componenten</h4>
+              <div class="config-jaar1-grid">
+                <div class="config-component">
+                  <div class="cc-label">Zelfconsumptie</div>
+                  <div class="cc-value" id="configZc">€ -</div>
+                  <div class="cc-sub">Bespaarde inkoop door batterij</div>
+                </div>
+                <div class="config-component">
+                  <div class="cc-label">EPEX day-ahead handel</div>
+                  <div class="cc-value" id="configEpex">€ -</div>
+                  <div class="cc-sub">Slim laden/ontladen op marktprijs</div>
+                </div>
+                <div class="config-component cc-onbalans">
+                  <div class="cc-label">Onbalansmarkt (verwacht)</div>
+                  <div class="cc-value" id="configOnbalans">€ -</div>
+                  <div class="cc-sub" id="configOnbalansSub">Theoretisch model, gevalideerd</div>
+                </div>
+                <div class="config-component cc-totaal">
+                  <div class="cc-label">Totaal jaar 1</div>
+                  <div class="cc-value" id="configTotaalJ1">€ -</div>
+                  <div class="cc-sub">Alle drie inkomstenbronnen samen</div>
+                </div>
+              </div>
+
+              <!-- 20-jaars cumulatief -->
+              <h4 class="config-section-title">20-jaars cumulatief rendement (incl. inflatie + marktverzadiging)</h4>
+              <div class="config-20jr-grid">
+                <div class="config-20jr-item">
+                  <div class="c20-label">Break-even jaar</div>
+                  <div class="c20-value"><span id="configBE">-</span><small>jaar</small></div>
+                </div>
+                <div class="config-20jr-item">
+                  <div class="c20-label">Cumulatief jaar 10</div>
+                  <div class="c20-value" id="configJ10">€ -</div>
+                </div>
+                <div class="config-20jr-item">
+                  <div class="c20-label">Cumulatief jaar 20</div>
+                  <div class="c20-value" id="configJ20">€ -</div>
+                </div>
+                <div class="config-20jr-item c20-featured">
+                  <div class="c20-label">Multiplier op investering</div>
+                  <div class="c20-value"><span id="configMult">-</span><small>x</small></div>
+                </div>
+              </div>
+
+              <div class="config-disclaimer">
+                <strong>Let op:</strong> Bovenstaande cijfers zijn op basis van branchgemiddelde startwaarden voor je geselecteerde profiel. Voor een precieze berekening voor jouw situatie tellen ook je eigen energieverbruik en woonsituatie mee (zie bovenstaande secties). De offerteprijs voor deze samenstelling vraag je apart op via Solar Installatie Groep en kan variëren met meerwerk (graafwerk, meterkast-aanpassing, langere leiding, etc.).
+              </div>
+
+            </div>
+
+          </div>
+
+          </div>
+
+          <details class="info-collapse">
+            <summary>
+              <svg class="ic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>Hoe wordt dit berekend?</span>
+              <svg class="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <div class="ic-body">
+              Basisformule (branchestandaard): <em>Zomer = opwek/dag × 2,2 - direct verbruik/dag</em> · <em>Winter = verbruik/dag × 1,6 × 0,96</em>. Daarop worden correcties toegepast voor warmtepomp, EV-laden, elektrische verwarming en airco-gebruik. Aanbevolen capaciteit = grootste van zomer/winter × 1,10 buffer.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- TARIEVEN & KOSTEN -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Tarieven & energiekosten</h2>
+            <div class="sub">Energieprijzen van je leverancier</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- INVOERVELDEN -->
+          <div class="field-group">
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Aankoopprijs energie</span>
+                <span class="hint">Inclusief belastingen, gemiddeld € 0,28 - 0,32</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="aankoopPrijs" placeholder="bijv. 0,30" step="0.01" min="0">
+                <span class="unit">€/kWh</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Terugleveringsvergoeding bij overcapaciteit</span>
+                <span class="hint">Alleen als opwek &gt; totaalverbruik · indicatie € 0,12 - 0,15/kWh</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="terugPrijs" placeholder="bijv. 0,14" step="0.01" min="0">
+                <span class="unit">€/kWh</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Terugleverkosten 2026</span>
+                <span class="hint">Onbalans-/terugleverkosten leverancier · indicatie € 0,12 - 0,16/kWh (oud contract kan € 0 zijn)</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="terugKosten2026" placeholder="bijv. 0,14" step="0.01" min="0">
+                <span class="unit">€/kWh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2027 invoervelden - alleen voor vast/variabel -->
+          <div class="show-for-vast" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--ink-100);">
+            <div style="font-size: 11px; font-weight: 700; color: var(--green-700); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;">Vanaf 2027 - nieuwe situatie</div>
+            <div class="field-group">
+              <div class="field">
+                <div class="field-label">
+                  <span class="lbl">Terugleveringsvergoeding 2027</span>
+                  <span class="hint">~50% van leveringstarief, indicatie € 0,055/kWh</span>
+                </div>
+                <div class="input-wrap">
+                  <input type="number" id="tlVergoeding2027" value="0.055" step="0.005" min="0">
+                  <span class="unit">€/kWh</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  <span class="lbl">Terugleveringskosten 2027</span>
+                  <span class="hint">Vaste kosten leverancier, indicatie € 0,05/kWh</span>
+                </div>
+                <div class="input-wrap">
+                  <input type="number" id="tlKosten2027" value="0.050" step="0.005" min="0">
+                  <span class="unit">€/kWh</span>
+                </div>
+              </div>
+              <div class="field field-readonly">
+                <div class="field-label">
+                  <span class="lbl">Netto opbrengst per teruggeleverde kWh</span>
+                  <span class="hint">Wordt automatisch berekend (vergoeding - kosten)</span>
+                </div>
+                <div class="input-wrap">
+                  <input type="text" id="nettoOpbrengstTl" value="0,005" readonly>
+                  <span class="unit">€/kWh</span>
+                </div>
+              </div>
+            </div>
+
+            <details class="disclaimer-collapse">
+              <summary>
+                <svg class="ic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>Dit zijn de gegevens die nu bekend zijn voor 2027-tarieven</span>
+                <svg class="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </summary>
+              <div class="ic-body">
+                De 2027-tarieven zijn nog niet definitief. Wettelijk geldt vanaf 1 januari 2027 dat de terugleververgoeding minimaal 50% van het kale leveringstarief moet zijn (bron: Vattenfall, Consumentenbond). De terugleverkosten variëren per leverancier - voorbeelden in maart 2026: Vattenfall ~€ 0,044/kWh, Greenchoice ~€ 0,052/kWh. Onze defaults (€ 0,055 vergoeding / € 0,050 kosten) zijn gemiddelden gebaseerd op publieke aankondigingen. Pas deze aan als de leverancier van de klant afwijkende tarieven communiceert.
+              </div>
+            </details>
+          </div>
+
+          <!-- 2-KOLOMS VERGELIJKING -->
+          <div class="vergelijk-grid">
+
+            <!-- KOLOM: SITUATIE NU -->
+            <div class="vergelijk-kolom nu">
+              <div class="vergelijk-header">
+                <div class="vh-titel">Situatie nu</div>
+                <div class="vh-badge">2026 · saldering</div>
+              </div>
+              <div class="vergelijk-body">
+                <div class="vk-row">
+                  <span class="lbl">Aankoop energie <small>netto verbruik (na saldering) × aankoopprijs</small></span>
+                  <span class="val" id="vkAankoopNu">€ 0</span>
+                </div>
+                <div class="vk-row">
+                  <span class="lbl">Terugleverkosten <small>teruggeleverd × kosten/kWh</small></span>
+                  <span class="val" id="vkKostenNu">€ 0</span>
+                </div>
+                <div class="vk-row" id="vkVergoedingRowNu">
+                  <span class="lbl">Vergoeding overcapaciteit <small><span id="vkOvercapKwh">0</span> kWh × vergoeding/kWh</small></span>
+                  <span class="val green" id="vkVergoedingNu">− € 0</span>
+                </div>
+                <div class="vk-row totaal">
+                  <span class="lbl">Totaal energiekosten</span>
+                  <span class="val" id="vkTotaalNu">€ 0 <small>/ jaar</small></span>
+                </div>
+              </div>
+              <div class="vk-footer" id="vkFooterNu">
+                Per maand betaal je nu <strong>€ 0</strong> netto aan stroomkosten.
+              </div>
+            </div>
+
+            <!-- KOLOM: VANAF 2027 -->
+            <div class="vergelijk-kolom toekomst">
+              <div class="vergelijk-header">
+                <div class="vh-titel">Vanaf 2027</div>
+                <div class="vh-badge">geen saldering meer</div>
+              </div>
+              <div class="vergelijk-body">
+                <div class="vk-row">
+                  <span class="lbl">Aankoop energie <small>volledig verbruik × aankoopprijs</small></span>
+                  <span class="val" id="vkAankoop2027">€ 0</span>
+                </div>
+                <div class="vk-row">
+                  <span class="lbl">Bruto vergoeding teruglevering <small>teruglevering × € <span id="vkTlVerg27Txt">0,055</span></small></span>
+                  <span class="val green" id="vkBrutoVerg2027">− € 0</span>
+                </div>
+                <div class="vk-row">
+                  <span class="lbl">Terugleverkosten 2027 <small>teruglevering × € <span id="vkTlKost27Txt">0,050</span></small></span>
+                  <span class="val red" id="vkBrutoKost2027">+ € 0</span>
+                </div>
+                <div class="vk-row totaal">
+                  <span class="lbl">Totaal energiekosten</span>
+                  <span class="val" id="vkTotaal2027">€ 0 <small>/ jaar</small></span>
+                </div>
+              </div>
+              <div class="vk-footer">
+                <strong>Extra kosten t.o.v. nu: <span id="vkExtra2027">€ 0</span>/jaar</strong> · Een thuisbatterij vermijdt grotendeels deze stijging.
+              </div>
+            </div>
+
+            <!-- KOLOM: MET THUISBATTERIJ -->
+            <div class="vergelijk-kolom batterij">
+              <div class="vergelijk-header">
+                <div class="vh-titel">Met slimme thuisbatterij</div>
+                <div class="vh-badge" id="vkModusBadge">handelen</div>
+              </div>
+              <div class="vergelijk-body">
+                <div class="vk-row" id="vkAankoopRowBat">
+                  <span class="lbl">Aankoop energie <small id="vkAankoopBatHint">netto verbruik × aankoopprijs</small></span>
+                  <span class="val" id="vkAankoopBat">€ 0</span>
+                </div>
+                <div class="vk-row" id="vkVergRowBat">
+                  <span class="lbl">Bruto vergoeding teruglevering <small><span id="vkTerugBatKwh">0</span> kWh × vergoeding</small></span>
+                  <span class="val green" id="vkVergBat">− € 0</span>
+                </div>
+                <div class="vk-row" id="vkKostenRowBat">
+                  <span class="lbl">Terugleverkosten <small><span id="vkTerugBatKwh2">0</span> kWh × kosten</small></span>
+                  <span class="val red" id="vkKostenBat">+ € 0</span>
+                </div>
+                <div class="vk-row" id="vkHandelRowBat">
+                  <span class="lbl">Winst dynamisch handelen <small id="vkHandelHint">batterij × € 63 × 0,75</small></span>
+                  <span class="val green" id="vkHandelBat">− € 0</span>
+                </div>
+                <div class="vk-row totaal">
+                  <span class="lbl" id="vkTotaalBatLabel">Totaal energiekosten</span>
+                  <span class="val" id="vkTotaalBat">€ 0 <small>/ jaar</small></span>
+                </div>
+              </div>
+              <div class="vk-footer" id="vkFooterBat">
+                <strong>Besparing t.o.v. 2027 zonder batterij: € 0/jaar</strong>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Inklapbare uitleg waarom 2027 en batterij-kolom dezelfde cijfers tonen -->
+          <details class="info-collapse" style="margin-top: 16px;">
+            <summary>
+              <svg class="ic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>Waarom zijn aankoop, vergoeding en kosten gelijk in beide kolommen?</span>
+              <svg class="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <div class="ic-body">
+              <p style="margin: 0 0 10px;">Goede observatie. De drie bedragen <strong>Aankoop energie</strong>, <strong>Bruto vergoeding teruglevering</strong> en <strong>Terugleverkosten</strong> zijn inderdaad hetzelfde in beide kolommen. Dat komt door het volgende:</p>
+              <ul style="margin: 0 0 10px; padding-left: 18px;">
+                <li><strong>De tarieven veranderen niet door een batterij.</strong> Of je nu wel of geen batterij hebt, de energieleverancier rekent dezelfde aankoopprijs, dezelfde terugleververgoeding (vanaf 2027) en dezelfde terugleverkosten per kWh.</li>
+                <li><strong>Wat verandert is wat je dóet met de stroom.</strong> Een batterij verlaagt niet de prijs, maar verandert hoeveel kWh je inkoopt en teruglevert. In dit model gaan we voor de eerlijkheid uit van een conservatief scenario: dezelfde stromen, en de winst zit volledig in de regel <em>Winst dynamisch handelen</em>.</li>
+                <li><strong>De échte besparing komt uit drie bronnen samen:</strong> zelfconsumptie (minder inkopen omdat je zonneoverschot 's avonds zelf gebruikt), slim laden/ontladen op EPEX day-ahead, en handel op de onbalansmarkt. Die zitten in de regel <em>Winst dynamisch handelen</em> en samen vormen ze het bedrag dat in de groene kolom van het totaal wordt afgetrokken.</li>
+                <li><strong>Bij een goed gekozen samenstelling kan het totaal negatief worden</strong> - dan toont de tabel "Netto opbrengst" in plaats van "Totaal energiekosten": je verdient meer met de batterij dan je inkoopt aan stroom. De energieleverancier maakt dan per saldo geld aan jou over.</li>
+              </ul>
+              <p style="margin: 0; font-size: 12px; color: var(--ink-500); font-style: italic;">Voor het 20-jaars rendement-blok hieronder wordt dit verfijnder uitgewerkt per gekozen samenstelling. Daar zie je de drie inkomstenbronnen apart als zelfconsumptie, EPEX en onbalansmarkt.</p>
+            </div>
+          </details>
+
+        </div>
+      </section>
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="18" height="12" rx="2"/>
+              <line x1="22" y1="11" x2="22" y2="13"/>
+              <line x1="6" y1="10" x2="6" y2="14"/>
+              <line x1="10" y1="10" x2="10" y2="14"/>
+              <line x1="14" y1="10" x2="14" y2="14"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Thuisbatterij & btw-teruggave</h2>
+            <div class="sub">Offerteprijs en btw-aftrek</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-group">
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Offerteprijs incl. btw</span>
+                <span class="hint">Totale aanschafprijs van je batterij</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="offerte" placeholder="bijv. 9540" step="100" min="0">
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Btw in offerte (21%)</span>
+                <span class="hint">Wordt automatisch berekend</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="btw" value="1.655,62" readonly>
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Btw-teruggave</span>
+                <span class="hint">Automatisch berekend, maximaal € 2.495 per particulier</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="btwTeruggave" value="0,00" readonly>
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Effectieve prijs na btw-teruggave</span>
+                <span class="hint">Dit is je werkelijke investering</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="prijsNaBtw" value="7.883,88" readonly style="font-size: 15px;">
+                <span class="unit">€</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINANCIERING -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <line x1="7" y1="15" x2="11" y2="15"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Financiering (optioneel)</h2>
+            <div class="sub">Spreid de investering over 15 jaar</div>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="finkeuze-row">
+            <div class="finkeuze-label">
+              Type financiering
+              <div class="sub">Welk fonds gebruikt de klant?</div>
+            </div>
+            <div class="finkeuze-btns" data-group="finkeuze">
+              <button type="button" class="finkeuze-btn active" data-val="eigen">
+                <div class="nm">Eigen invoer</div>
+                <div class="desc">Vul zelf het rentepercentage in</div>
+              </button>
+              <button type="button" class="finkeuze-btn" data-val="svn">
+                <div class="nm">SVn Duurzaamheidslening</div>
+                <div class="desc">1,7% · max € 25.000 · per gemeente</div>
+              </button>
+              <button type="button" class="finkeuze-btn" data-val="warmtefonds">
+                <div class="nm">Nationaal Warmtefonds</div>
+                <div class="desc">~4,15% (0% bij inkomen &lt; € 60k) · gem. april 2026</div>
+              </button>
+            </div>
+
+            <div class="wf-inkomen-toggle" id="wfInkomenToggle" style="display:none;">
+              <input type="checkbox" id="wfInkomenLaag">
+              <label for="wfInkomenLaag">
+                Gezamenlijk verzamelinkomen lager dan € 60.000
+                <div class="wf-sub">Bij aanvinken: 0% rente via Warmtefonds</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Eigen inbreng</span>
+                <span class="hint">Bedrag dat klant zelf inbrengt - rest wordt gefinancierd</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="eigenInbreng" placeholder="bijv. 5000" step="100" min="0">
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Te financieren bedrag</span>
+                <span class="hint">Offerteprijs incl. btw - eigen inbreng</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="teFinancieren" value="" readonly placeholder="—">
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="wf-cap-warning" id="wfCapWarning" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <div>
+                <strong>Warmtefonds-cap toegepast.</strong> Voor thuisbatterijen leent het Warmtefonds maximaal € 8.500. Het restbedrag moet de klant met eigen middelen of een andere lening dekken.
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Bruto rente</span>
+                <span class="hint" id="renteHint">Pas zelf aan op basis van offerte</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="renteBruto" value="4.0" step="0.1" min="0">
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Netto rente na fiscale aftrek</span>
+                <span class="hint">Bruto × 0,59 (gemiddeld belastingtarief)</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="renteNetto" value="" readonly placeholder="—">
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Aflossing per jaar</span>
+                <span class="hint">Lineaire aflossing over 15 jaar</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="aflossingJaar" value="" readonly placeholder="—">
+                <span class="unit">€</span>
+              </div>
+            </div>
+
+            <div class="field field-readonly">
+              <div class="field-label">
+                <span class="lbl">Maandbedrag (rente + aflossing)</span>
+                <span class="hint">Gemiddeld over de looptijd</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="maandbedrag" value="" readonly placeholder="—" style="font-size: 15px; color: var(--green-700); font-weight: 700;">
+                <span class="unit">€</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclaimer-static">
+            <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <div class="ds-body">
+              <strong>Indicatieve berekening - geen recht aan te ontlenen.</strong> De getoonde rente, aflossing en maandlasten zijn gebaseerd op publieke tarieven (peildatum april 2026) en een gemiddeld belastingtarief van 41% voor fiscale aftrek. De werkelijke voorwaarden worden vastgesteld door de financier (SVn, Warmtefonds of derde partij) op basis van persoonlijke situatie en het moment van aanvragen. Vraag altijd een offerte aan bij de financier voor de definitieve cijfers.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- SECTIE 8: ONBALANSMARKT - COMPACTE WEERGAVE             -->
+      <!-- ====================================================== -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/>
+              <path d="M7 14l4-4 4 4 6-6"/>
+              <circle cx="7" cy="14" r="1"/>
+              <circle cx="11" cy="10" r="1"/>
+              <circle cx="15" cy="14" r="1"/>
+              <circle cx="21" cy="8" r="1"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Onbalansmarkt-opbrengst</h2>
+            <div class="sub">Verwachte jaaropbrengst per samenstelling</div>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <!-- Dynamische tegel met cijfer voor gekozen samenstelling -->
+          <div class="onb-hero" id="onbHero">
+            <div class="onb-hero-label" id="onbHeroLabel">Gemiddeld over alle 661 installaties</div>
+            <div class="onb-hero-value" id="onbHeroValue">€ 604</div>
+            <div class="onb-hero-sub" id="onbHeroSub">Kies hierboven een samenstelling voor jouw specifieke cijfer.</div>
+          </div>
+
+          <!-- Ingeklapte details -->
+          <details class="info-collapse" style="margin-top: 12px;">
+            <summary>
+              <svg class="ic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>Bekijk volledige dataset en marktverzadiging</span>
+              <svg class="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <div class="ic-body">
+              <p style="margin: 0 0 12px;">
+                Onze cijfers zijn <strong>theoretisch gemodelleerd</strong> op basis van batterij-capaciteit en omvormer-snelheid, met als plafond €2.000 per jaar (één batterij kan max ~2 cycli per dag draaien). Het model is gevalideerd tegen 661 echte thuisbatterij-installaties op het onafhankelijke platform <strong>onbalansmarkt.com</strong> (2025), maar de ruwe medianen daarvan zijn niet direct bruikbaar vanwege kleine steekproeven en aanbieder-bias.
+              </p>
+
+              <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-500);">
+                Ter referentie hieronder wat aanbieders gemiddeld <em>daadwerkelijk uitkeren</em> per kalenderjaar 2025 (mediaan over alle samenstellingen samen):
+              </p>
+
+              <div class="onb-grid">
+                <div class="onb-stat">
+                  <div class="onb-stat-label">Gemiddelde (alle 661)</div>
+                  <div class="onb-stat-value">€ 604</div>
+                  <div class="onb-stat-sub">Range: € -375 tot € 2.633</div>
+                </div>
+                <div class="onb-stat">
+                  <div class="onb-stat-label">Top: Tibber (n=9)</div>
+                  <div class="onb-stat-value">€ 958</div>
+                  <div class="onb-stat-sub">Actief handelen + slimme aansturing</div>
+                </div>
+                <div class="onb-stat">
+                  <div class="onb-stat-label">Zonneplan (n=297)</div>
+                  <div class="onb-stat-value">€ 736</div>
+                  <div class="onb-stat-sub">Tweede grootste aanbieder</div>
+                </div>
+                <div class="onb-stat">
+                  <div class="onb-stat-label">Frank Energie (n=338)</div>
+                  <div class="onb-stat-value">€ 491</div>
+                  <div class="onb-stat-sub">Grootste aanbieder, breed klantbestand</div>
+                </div>
+              </div>
+
+              <h4 style="margin: 16px 0 8px; color: var(--green-700); font-size: 14px;">Verwachte opbrengst per systeem-omvang (theoretisch model)</h4>
+
+              <div class="onb-table-wrap">
+                <table class="onb-table">
+                  <thead>
+                    <tr>
+                      <th>Omvormer + batterij</th>
+                      <th>Verwacht/jaar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1-Fase 3,6 kW + 10 kWh</td><td><strong>€ 585</strong></td></tr>
+                    <tr><td>3-Fase 5 kW + 10 kWh</td><td><strong>€ 725</strong></td></tr>
+                    <tr><td>3-Fase 8 kW + 20 kWh</td><td><strong>€ 1.167</strong></td></tr>
+                    <tr><td>3-Fase 8 kW + 23 kWh</td><td><strong>€ 1.250</strong></td></tr>
+                    <tr><td>3-Fase 10 kW + 23 kWh</td><td><strong>€ 1.292</strong></td></tr>
+                    <tr><td>3-Fase 8 kW + 30,7 kWh</td><td><strong>€ 1.420</strong></td></tr>
+                    <tr class="onb-highlight"><td>3-Fase 10 kW + 30,7 kWh</td><td><strong>€ 1.457</strong></td></tr>
+                    <tr><td>3-Fase 10 kW + 38,4 kWh</td><td><strong>€ 1.576</strong></td></tr>
+                    <tr><td>3-Fase 10 kW + 46,1 kWh</td><td><strong>€ 1.684</strong></td></tr>
+                    <tr><td>3-Fase 20 kW + 61,4 kWh</td><td><strong>€ 1.884</strong></td></tr>
+                  </tbody>
+                </table>
+                <p class="onb-table-note">Cijfers gemodelleerd op basis van batterij-capaciteit en omvormer-snelheid, gevalideerd tegen 661 echte installaties (onbalansmarkt.com 2025). Plafond € 2.000/jaar omdat één batterij maximaal ~2 cycli per dag kan draaien. Komt bovenop zelfconsumptie en EPEX-handel.</p>
+              </div>
+
+              <div class="onb-saturation" style="margin-top: 12px;">
+                <div class="onb-saturation-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+                <div class="onb-saturation-body">
+                  <strong>Marktverzadiging verwacht</strong>
+                  <p>Frank Energie, DNV en CE Delft signaleren dat onbalansopbrengsten de komende jaren dalen door meer flexibel vermogen (utility-scale batterijen, EV-fleets), TenneT-regelgeving (5-minuten prijsupdate sinds december 2024) en Europese marktkoppeling (Picasso). Ons 20-jaars model rekent met een realistisch scenario: onbalansopbrengst daalt van 100% in jaar 1 naar 35% in jaar 10, daarna stabiel. Zelfconsumptie en EPEX-handel groeien wel mee met de algemene energieprijsinflatie.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- SECTIE 9: 20-JAARS CUMULATIEF RENDEMENT (dynamisch)     -->
+      <!-- ====================================================== -->
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M2 12h20"/>
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+          </div>
+          <div>
+            <h2>20-jaars cumulatief rendement</h2>
+            <div class="sub">Wat verdien je écht over de hele levensduur?</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="margin: 0 0 20px; color: var(--ink-700); font-size: 14px;">
+            Terugverdientijd vertelt maar één deel van het verhaal. Een batterij gaat doorgaans 20 jaar mee. Hieronder zie je wat je over de hele levensduur verdient - inclusief 3% energieprijsinflatie, batterij-degradatie en de onbalans-marktverzadiging.
+          </p>
+
+          <!-- Dynamische rendement-card (verschijnt na keuze samenstelling) -->
+          <div id="rendementBlock">
+            <!-- Fallback wanneer geen samenstelling gekozen -->
+            <div id="rendementLeeg" class="rendement-leeg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <div>
+                <strong>Kies eerst een samenstelling</strong>
+                <p>Selecteer hierboven een samenstelling en vul de offerteprijs in om jouw persoonlijke 20-jaars rendement te zien.</p>
+              </div>
+            </div>
+
+            <!-- Volledige weergave (verschijnt na keuze) -->
+            <div id="rendementCard" class="rendement-single" style="display:none;">
+              <div class="rs-header">
+                <div class="rs-titel" id="rsTitel">-</div>
+                <div class="rs-subtitel">Persoonlijk rendement op basis van jouw woonsituatie</div>
+              </div>
+
+              <div class="rs-hero">
+                <div class="rs-mult-block">
+                  <div class="rs-mult-lbl">Multiplier op investering</div>
+                  <div class="rs-mult-val"><span id="rsMult">-</span>×</div>
+                  <div class="rs-mult-sub">Je investering komt <span id="rsMultText">-</span> keer terug over 20 jaar</div>
+                </div>
+                <div class="rs-stats">
+                  <div class="rs-stat">
+                    <div class="rs-stat-lbl">Break-even</div>
+                    <div class="rs-stat-val"><span id="rsBE">-</span> jaar</div>
+                  </div>
+                  <div class="rs-stat">
+                    <div class="rs-stat-lbl">Netto winst 20 jaar</div>
+                    <div class="rs-stat-val">€ <span id="rsNetto">-</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rs-tijdlijn">
+                <div class="rs-tijdlijn-titel">Cumulatieve opbrengst (na investering terugverdienen)</div>
+                <div class="rs-tijdlijn-grid">
+                  <div class="rs-tl-item">
+                    <div class="rs-tl-jaar">Jaar 10</div>
+                    <div class="rs-tl-val">€ <span id="rsJ10">-</span></div>
+                  </div>
+                  <div class="rs-tl-item">
+                    <div class="rs-tl-jaar">Jaar 20</div>
+                    <div class="rs-tl-val">€ <span id="rsJ20">-</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin: 24px 0 10px; color: var(--green-700); font-size: 14px;">Modelaannames</h3>
+          <ul class="rendement-aannames">
+            <li><strong>3% inflatie</strong> op energieprijs per jaar (conservatief CPI-gemiddelde lange termijn)</li>
+            <li><strong>584 cycli per jaar</strong> (1,6 cycli per dag, actief handelen) - lineaire degradatie naar 70% in jaar 17</li>
+            <li><strong>Onbalans-marktverzadiging</strong>: 100% in jaar 1, lineair naar 35% in jaar 10, daarna stabiel met inflatie</li>
+            <li><strong>Bron startcijfers</strong>: theoretisch model gevalideerd tegen 661 echte installaties (onbalansmarkt.com) + 24.746 ENTSO-E EPEX datapunten</li>
+            <li>Multiplier = (cumulatieve opbrengst + investering) / investering</li>
+          </ul>
+        </div>
+      </section>
+
+
+    </div>
+
+    <!-- RIGHT COLUMN: SUMMARY -->
+    <aside>
+      <div class="summary-card">
+        <div class="summary-card-inner">
+          <div class="eyebrow">Jouw resultaat</div>
+          <h3>Wat levert een thuisbatterij jou op?</h3>
+
+          <div class="savings-block featured">
+            <div class="label">Besparing per maand</div>
+            <div class="value">
+              <span id="bespMaxMnd">€ 154,88</span>
+            </div>
+            <div class="range">Minimaal <span id="bespMinMnd">€ 151,67</span> per maand</div>
+          </div>
+
+          <div class="savings-block">
+            <div class="label">Besparing per jaar</div>
+            <div class="value">
+              <span id="bespMaxJaar">€ 1.859</span>
+            </div>
+            <div class="range">Minimaal <span id="bespMinJaar">€ 1.820</span> per jaar</div>
+          </div>
+
+          <div class="tvt-grid">
+            <div class="tvt-cell">
+              <div class="lbl">Terugverdientijd</div>
+              <div class="num"><span id="tvtCash">-</span><small>jaar</small></div>
+            </div>
+            <div class="tvt-cell">
+              <div class="lbl">Met financiering</div>
+              <div class="num"><span id="tvtFin">-</span><small>jaar</small></div>
+            </div>
+          </div>
+
+          <a href="https://solarinstallatiegroep.nl/thuisbatterij/" target="_blank" rel="noopener" class="cta-button">
+            Vraag een vrijblijvende offerte aan
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p><strong>Disclaimer:</strong> Deze rekentool geeft een indicatie op basis van de door jou ingevoerde gegevens en marktdata (ENTSO-E EPEX day-ahead 2025-2026 voor handel, 661 echte thuisbatterij-installaties uit onbalansmarkt.com 2025 voor onbalansopbrengst, btw-teruggave maximaal € 2.495, lineaire aflossing 15 jaar). Werkelijke besparingen hangen af van je energiecontract, dynamische marktprijzen en gebruikspatroon.</p>
+    <p style="margin-top: 12px;">Vragen? Bel <a href="tel:+31000000000">Solar Installatie Groep</a> of vraag een persoonlijk advies aan via <a href="https://solarinstallatiegroep.nl">solarinstallatiegroep.nl</a></p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // -------- helpers --------
+  const $ = (id) => document.getElementById(id);
+  const eur = (n, d = 2) => '€ ' + (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const eur0 = (n) => '€ ' + Math.round(Number.isFinite(n) ? n : 0).toLocaleString('nl-NL');
+  const num = (n, d = 0) => (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (n) => (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const yr = (n) => (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  const inputIds = ['opgewekt','teruglevering','verbruik','aankoopPrijs','terugPrijs','terugKosten2026','tlVergoeding2027','tlKosten2027','offerte','renteBruto','eigenInbreng'];
+
+  // -------- State (hier boven gedeclareerd zodat recalc() ze veilig kan uitlezen) --------
+  let geselecteerdeSamenstelling = null;
+
+  // -------- main calculation --------
+  function recalc() {
+    const contractType = document.body.dataset.contract || 'vast';
+
+    const opgewekt   = parseFloat($('opgewekt').value)     || 0;
+    const teruglev   = parseFloat($('teruglevering').value) || 0;
+    const verbruik   = parseFloat($('verbruik').value)     || 0;
+    const aanPrijs   = parseFloat($('aankoopPrijs').value) || 0;
+    const terPrijs   = parseFloat($('terugPrijs').value)   || 0;
+    const terKost26  = parseFloat($('terugKosten2026').value) || 0;
+    const tlVerg27   = parseFloat($('tlVergoeding2027').value) || 0;
+    const tlKost27   = parseFloat($('tlKosten2027').value)     || 0;
+    const offerte    = parseFloat($('offerte').value)      || 0;
+    // Btw-teruggave wordt automatisch berekend uit btw in offerte (zie hieronder)
+    const renteBr    = parseFloat($('renteBruto').value)   || 0;
+
+    // --- Zonnepanelen / verbruik ---
+    const directVerbr = opgewekt - teruglev;
+    const totVerbr    = directVerbr + verbruik;
+    $('directVerbruik').value = num(Math.max(0, directVerbr));
+    $('totaalVerbruik').value = num(Math.max(0, totVerbr));
+
+    // Percentages teruggeleverd vs direct verbruikt (alleen als er opwek is)
+    if (opgewekt > 0) {
+      const pctTerug = (teruglev / opgewekt) * 100;
+      const pctDirect = (Math.max(0, directVerbr) / opgewekt) * 100;
+      $('pctTeruggeleverd').value = num(pctTerug, 1).replace('.', ',');
+      $('pctDirectVerbruik').value = num(pctDirect, 1).replace('.', ',');
+    } else {
+      $('pctTeruggeleverd').value = '0';
+      $('pctDirectVerbruik').value = '0';
+    }
+
+    // --- Situatie zonder batterij - nu (2026, onder saldering) ---
+    // Onder saldering wordt teruglevering verrekend met verbruik.
+    // Netto verbruik (na saldering) = max(0, verbruik - teruglevering)
+    // Aankoop = netto verbruik × prijs
+    // Terugleverkosten = onbalans, geldt over alle teruggeleverde stroom
+    // Vergoeding = alleen overcapaciteit (opwek > totaalverbruik)
+    const nettoVerbruikNu = Math.max(0, verbruik - teruglev);
+    const aankoopNuVal = nettoVerbruikNu * aanPrijs;
+    const kostenTerugVal = teruglev * terKost26;
+    const overcapKwh = Math.max(0, opgewekt - totVerbr);
+    const vergoedingNuVal = overcapKwh * terPrijs;
+    const totNuJaar = aankoopNuVal + kostenTerugVal - vergoedingNuVal;
+
+    $('vkAankoopNu').textContent = eur0(aankoopNuVal);
+    $('vkKostenNu').textContent = eur0(kostenTerugVal);
+    $('vkOvercapKwh').textContent = Math.round(overcapKwh).toLocaleString('nl-NL');
+    $('vkVergoedingNu').textContent = '− ' + eur0(vergoedingNuVal);
+    // Verberg vergoeding-rij als er geen overcapaciteit is
+    $('vkVergoedingRowNu').style.display = overcapKwh > 0 ? '' : 'none';
+
+    // Totaal-presentatie kolom NU
+    if (totNuJaar < 0) {
+      $('vkTotaalNu').innerHTML = '− ' + eur0(Math.abs(totNuJaar)) + ' <small>/ jaar (ontvangt)</small>';
+      $('vkFooterNu').innerHTML = `Door overcapaciteit ontvang je netto <strong>${eur0(Math.abs(totNuJaar))}</strong> per jaar van je leverancier.`;
+    } else {
+      $('vkTotaalNu').innerHTML = eur0(totNuJaar) + ' <small>/ jaar</small>';
+      $('vkFooterNu').innerHTML = `Per maand betaal je nu <strong>${eur(totNuJaar / 12)}</strong> netto aan stroomkosten${overcapKwh > 0 ? ' (na vergoeding overcapaciteit)' : ''}.`;
+    }
+
+    // --- 2027 berekening (alleen relevant bij vast/variabel) ---
+    // Netto opbrengst teruglevering = vergoeding − kosten (per kWh)
+    const nettoOpbrengstPerKwh = tlVerg27 - tlKost27;
+    $('nettoOpbrengstTl').value = num(nettoOpbrengstPerKwh, 3).replace('.', ',');
+
+    // Aankoop = volledig verbruik tegen aankoopprijs (geen saldering meer)
+    const kostenAankoop2027 = verbruik * aanPrijs;
+
+    // Teruglever vergoeding bruto, kosten bruto, netto-opbrengst
+    const tlVerg2027Eur = teruglev * tlVerg27;
+    const tlKost2027Eur = teruglev * tlKost27;
+    const tlNetto2027Eur = tlVerg2027Eur - tlKost2027Eur; // positief = opbrengst
+
+    // Totaal 2027 = aankoop − bruto vergoeding + bruto kosten
+    const totaal2027 = kostenAankoop2027 - tlVerg2027Eur + tlKost2027Eur;
+
+    // Update 2027-kolom
+    $('vkAankoop2027').textContent     = eur0(kostenAankoop2027);
+    $('vkBrutoVerg2027').textContent   = '− ' + eur0(tlVerg2027Eur);
+    $('vkBrutoKost2027').textContent   = '+ ' + eur0(tlKost2027Eur);
+    $('vkTotaal2027').innerHTML        = eur0(totaal2027) + ' <small>/ jaar</small>';
+    $('vkTlVerg27Txt').textContent     = num(tlVerg27, 3).replace('.', ',');
+    $('vkTlKost27Txt').textContent     = num(tlKost27, 3).replace('.', ',');
+
+    // Extra kosten t.o.v. nu (kan negatief zijn als situatie nu erger was)
+    const verschilEur = totaal2027 - totNuJaar;
+    const vkFooter2027El = $('vkExtra2027').closest('.vk-footer');
+    if (verschilEur > 0) {
+      vkFooter2027El.innerHTML = `<strong>Extra kosten t.o.v. nu: <span id="vkExtra2027">+ ${eur0(verschilEur)}</span>/jaar</strong> · Een thuisbatterij vermijdt grotendeels deze stijging.`;
+    } else if (verschilEur < 0) {
+      vkFooter2027El.innerHTML = `Door huidige overcapaciteit-vergoeding ben je in 2027 zelfs <strong>${eur0(Math.abs(verschilEur))}</strong> goedkoper uit (verschil: <span id="vkExtra2027">− ${eur0(Math.abs(verschilEur))}</span>). Dat verandert zodra je verbruik stijgt (warmtepomp, EV).`;
+    } else {
+      vkFooter2027El.innerHTML = `<span id="vkExtra2027">€ 0</span> verschil. Vul je gegevens in om het effect van het wegvallen van saldering te zien.`;
+    }
+
+    // ============================================================
+    // KOLOM "MET SLIMME THUISBATTERIJ" - 3 modi
+    // ============================================================
+    // Als gebruiker een samenstelling heeft gekozen: gebruik die batterijgrootte.
+    // Anders schatten we 'm met de aanbevolen capaciteit (max(zomer, winter) x 1,10).
+    let opslagEff = 0;
+    if (typeof geselecteerdeSamenstelling !== 'undefined' && geselecteerdeSamenstelling) {
+      opslagEff = geselecteerdeSamenstelling.bat;
+    }
+    if (opslagEff <= 0) {
+      const _gemOpwekDag = opgewekt / 365;
+      const _directVerbrDag = Math.max(0, directVerbr) / 365;
+      const _gemVerbruikDag = totVerbr / 365;
+      // Gecombineerde warmtebron-schatting (was wp + verw apart)
+      const _extraWarmte = (situatie.wp === 'hybride') ? 3300        // hybride WP (vergelijkbaar met oud: 1800 WP + 1500 hybr verw)
+                         : (situatie.wp === 'full') ? 7000           // full elektrisch (was: 4000 WP + 3000 elec verw)
+                         : (situatie.wp === 'elec-anders') ? 3000    // anders elektrisch (zonder WP)
+                         : 0;                                         // gas-CV: 0
+      const _extraEv = (situatie.ev === 'nacht') ? 2500 : 0;
+      const _aircoZomer  = (situatie.airco === 'koel' || situatie.airco === 'beide') ? 250 : 0;
+      const _aircoWinter = (situatie.airco === 'warm' || situatie.airco === 'beide') ? 500 : 0;
+      const _zomerTheo = Math.max(0, (_gemOpwekDag * 2.2) - _directVerbrDag - _aircoZomer/365);
+      const _winterTheo = (_gemVerbruikDag * 1.6 * 0.96) + (_extraWarmte + _extraEv + _aircoWinter)/365;
+      opslagEff = Math.max(_zomerTheo, _winterTheo) * 1.10;
+    }
+    // Vergelijkings-basis: bij vast/var is de 2027-situatie de referentie,
+    // bij dynamisch contract is de "Nu"-situatie de referentie.
+    const referentieTotaal = (contractType === 'dynamisch') ? totNuJaar : totaal2027;
+
+    // Bij dynamisch contract gelden 2026-tarieven, bij vast/var de 2027-tarieven.
+    const refAanPrijs   = aanPrijs;
+    const refTlVerg     = (contractType === 'dynamisch') ? terPrijs : tlVerg27;
+    const refTlKost     = (contractType === 'dynamisch') ? terKost26 : tlKost27;
+
+    // ============================================================
+    // MET SLIMME THUISBATTERIJ - één geünificeerde berekening
+    // Een slimme batterij doet ALLES tegelijk:
+    //   1) Zelfconsumptie (vermijdt avondinkoop) → zit in cijfers.zc
+    //   2) EPEX day-ahead handel → cijfers.epex
+    //   3) Onbalansmarkt → sam.onbalans
+    // Som van die drie = totale batterij-opbrengst (= 'Winst dynamisch handelen').
+    // De aankoop/vergoeding/kosten-rijen tonen het tariefverschil 2026→2027 zoals zonder
+    // batterij (zodat klant ziet wat saldering-vervalt betekent).
+    // ============================================================
+
+    // Bovenste rijen: ongewijzigde stromen, alleen tarief-effect 2027 vs nu
+    const aankoopBat = (contractType === 'dynamisch')
+      ? Math.max(0, verbruik - teruglev) * refAanPrijs   // dynamisch = saldering bestaat nog
+      : verbruik * refAanPrijs;                           // 2027 = volledig verbruik
+    const brutoVergBat = teruglev * refTlVerg;
+    const brutoKostBat = teruglev * refTlKost;
+
+    // Werkelijke batterij-opbrengst: zc + epex + onbalans uit interpolatie
+    let handelWinstBat = 0;
+    if (geselecteerdeSamenstelling) {
+      const cijfers = interpoleerCijfers(geselecteerdeSamenstelling);
+      handelWinstBat = cijfers.zc + cijfers.epex + geselecteerdeSamenstelling.onbalans;
+    } else {
+      // Fallback wanneer geen samenstelling: vuistregel op basis van opslagcapaciteit
+      handelWinstBat = opslagEff * 63 * 0.75;
+    }
+
+    // Hint onder de regel: laat zien op basis waarvan dit berekend is
+    const vkHandelHintEl = document.getElementById('vkHandelHint');
+    if (vkHandelHintEl) {
+      if (geselecteerdeSamenstelling) {
+        vkHandelHintEl.textContent = 'Zelfconsumptie + EPEX + onbalansmarkt (afgeleid uit jouw woonsituatie)';
+      } else {
+        const kwhTxt = (Math.round(opslagEff * 10) / 10).toString().replace('.', ',');
+        vkHandelHintEl.textContent = `${kwhTxt} kWh (aanbevolen) × € 63 × 0,75 (vuistregel)`;
+      }
+    }
+
+    const netto_handelBat = handelWinstBat;
+
+    // Totaal energiekosten met batterij
+    const totaalBat = aankoopBat - brutoVergBat + brutoKostBat - netto_handelBat;
+    const totaalBatFinal = totaalBat;
+
+    // Update UI rijen
+    $('vkAankoopBat').textContent = eur0(aankoopBat);
+    $('vkVergBat').textContent    = '− ' + eur0(brutoVergBat);
+    $('vkKostenBat').textContent  = '+ ' + eur0(brutoKostBat);
+    $('vkHandelBat').textContent  = '− ' + eur0(netto_handelBat);
+    $('vkTerugBatKwh').textContent  = Math.round(teruglev).toLocaleString('nl-NL');
+    $('vkTerugBatKwh2').textContent = Math.round(teruglev).toLocaleString('nl-NL');
+
+    // Alle rijen tonen
+    $('vkAankoopRowBat').style.display  = '';
+    $('vkVergRowBat').style.display     = '';
+    $('vkKostenRowBat').style.display   = '';
+    $('vkHandelRowBat').style.display   = '';
+
+    // Aankoop-hint
+    $('vkAankoopBatHint').textContent = 'gelijk aan zonder batterij (tarief is gelijk)';
+
+    // Toon totaal: positief = kosten, negatief = opbrengst (label past zich aan)
+    const totaalLabelEl = document.getElementById('vkTotaalBatLabel');
+    if (totaalBatFinal < 0) {
+      // Negatief = klant verdient geld
+      $('vkTotaalBat').innerHTML = '+ ' + eur0(-totaalBatFinal) + ' <small>/ jaar</small>';
+      if (totaalLabelEl) totaalLabelEl.textContent = 'Netto opbrengst';
+    } else {
+      $('vkTotaalBat').innerHTML = eur0(totaalBatFinal) + ' <small>/ jaar</small>';
+      if (totaalLabelEl) totaalLabelEl.textContent = 'Totaal energiekosten';
+    }
+
+    // Footer: besparing t.o.v. referentie
+    const besparingBat = referentieTotaal - totaalBatFinal;
+    const refLabel = (contractType === 'dynamisch') ? 'nu' : '2027 zonder batterij';
+    if (besparingBat > 0) {
+      $('vkFooterBat').innerHTML = `<strong>Besparing t.o.v. ${refLabel}: ${eur0(besparingBat)}/jaar</strong> · ${eur(besparingBat/12)}/maand`;
+    } else {
+      $('vkFooterBat').innerHTML = `Met deze instellingen komt de batterij niet onder de kosten van ${refLabel}. Kies een grotere samenstelling.`;
+    }
+
+    // --- Btw-teruggave ---
+    const btw = offerte - (offerte / 121) * 100;
+    // Btw-teruggave: automatisch = btw in offerte, met cap van 2494 per particulier
+    const btwTeruggave = Math.min(btw, 2495);
+    const prijsNaBtw = offerte - btwTeruggave;
+    $('btw').value          = num(btw, 2);
+    $('btwTeruggave').value = num(btwTeruggave, 2);
+    $('prijsNaBtw').value   = num(Math.max(0, prijsNaBtw), 2);
+
+    // --- Financiering ---
+    const renteNetto = renteBr * 0.59 / 100;
+    // Te financieren = offerte incl. btw - eigen inbreng (de financier leent op bruto factuurbedrag)
+    // Bij Warmtefonds geldt voor thuisbatterij een max van EUR 8.500
+    // BELANGRIJK: alleen berekenen als gebruiker eigen inbreng expliciet heeft ingevuld
+    const eigenInbrengRaw = $('eigenInbreng').value;
+    const eigenInbrengInvuld = eigenInbrengRaw !== '' && eigenInbrengRaw !== null;
+    
+    let teFinancieren = 0;
+    let maandbedrag = 0;
+    
+    if (!eigenInbrengInvuld || offerte <= 0) {
+      // Geen eigen inbreng ingevuld of geen offerte: alle financiering-velden leeg laten
+      $('renteNetto').value     = (renteBr > 0) ? pct(renteNetto * 100) : '';
+      $('teFinancieren').value  = '';
+      $('aflossingJaar').value  = '';
+      $('maandbedrag').value    = '';
+      const wfCap = document.getElementById('wfCapWarning');
+      if (wfCap) wfCap.style.display = 'none';
+    } else {
+      const eigenInbreng = Math.min(parseFloat(eigenInbrengRaw) || 0, offerte);
+      teFinancieren = Math.max(0, offerte - eigenInbreng);
+      let cappedDoorWf = false;
+      if (finKeuze === 'warmtefonds' && teFinancieren > 8500) {
+        teFinancieren = 8500;
+        cappedDoorWf = true;
+      }
+      const aflossingJ = teFinancieren / 15;
+      const gemRentePerJaar = (teFinancieren / 2) * renteNetto;
+      maandbedrag = (aflossingJ + gemRentePerJaar) / 12;
+      $('renteNetto').value     = pct(renteNetto * 100);
+      $('teFinancieren').value  = num(teFinancieren, 2);
+      $('aflossingJaar').value  = num(aflossingJ, 2);
+      $('maandbedrag').value    = num(maandbedrag, 2);
+      // Toon/verberg waarschuwing voor Warmtefonds-cap
+      const wfCap = document.getElementById('wfCapWarning');
+      if (wfCap) wfCap.style.display = cappedDoorWf ? '' : 'none';
+    }
+
+    // --- Winst dynamische markt (afgeleid uit geselecteerde samenstelling) ---
+    // Centrale cijfer = zelfconsumptie + EPEX + onbalans (zelfde als sectie 7 en tabel)
+    // Bandbreedte ±10% rondom als context (realistische marge door variatie in stroomprijzen)
+    let jaarCentraal = 0, jaarMin = 0, jaarMax = 0;
+    if (geselecteerdeSamenstelling) {
+      const sam = geselecteerdeSamenstelling;
+      const cijfers = interpoleerCijfers(sam);
+      jaarCentraal = cijfers.zc + cijfers.epex + sam.onbalans;
+      jaarMin = jaarCentraal * 0.90;
+      jaarMax = jaarCentraal * 1.10;
+    } else {
+      // Fallback wanneer nog geen samenstelling gekozen: gebruik teruglevering als proxy
+      const fallback = teruglev * 0.15;
+      jaarCentraal = fallback * 0.85;
+      jaarMin = fallback * 0.75;
+      jaarMax = fallback;
+    }
+
+    // --- Besparing per maand/jaar ---
+    // De échte jaarbesparing van een batterij = zelfconsumptie + EPEX + onbalans.
+    // We tonen het CENTRALE cijfer als hoofdwaarde (matcht met sectie 7 en tabel).
+    // Bandbreedte (±10%) wordt apart getoond als "minimaal/maximaal".
+    const bespMnd = jaarCentraal / 12;
+    const bespMinMnd = jaarMin / 12;
+    $('bespMinMnd').textContent = eur(bespMinMnd);
+    $('bespMaxMnd').textContent = eur(bespMnd);
+    $('bespMinJaar').textContent = eur0(jaarMin);
+    $('bespMaxJaar').textContent = eur0(jaarCentraal);
+
+    // ============================================================
+    // ZOMER vs WINTER batterijbehoefte
+    // Basis: branche-formule (geijkt rekenmodel)
+    //   Zomer = (opwek/365 × 2,2) − directVerbruik/365
+    //   Winter = (totaalVerbruik/365 × 1,6) × (1 − 0,04)
+    // Daarop onze woonsituatie-correcties (per dag).
+    // ============================================================
+
+    // Extra kWh per jaar door woonsituatie-keuzes
+    // Gecombineerde warmtebron (was wp + verw apart)
+    const extraWarmte = (situatie.wp === 'hybride') ? 3300        // hybride WP
+                      : (situatie.wp === 'full') ? 7000           // volledig elektrische WP
+                      : (situatie.wp === 'elec-anders') ? 3000    // anders elektrisch
+                      : 0;                                         // gas-CV
+    const extraEv = (situatie.ev === 'nacht')   ? 2500 : 0;
+    // EV overdag laadt direct uit zonnepanelen, geen batterij-impact
+
+    // Airco-impact: koelen +zomer, verwarmen +winter
+    const aircoZomer = (situatie.airco === 'koel' || situatie.airco === 'beide') ? 250 : 0;
+    const aircoWinter = (situatie.airco === 'warm' || situatie.airco === 'beide') ? 500 : 0;
+
+    // Winter-extra (warmtebron/EV/airco verwarmen)
+    const winterExtraJaar = extraWarmte + extraEv + aircoWinter;
+    // Zomer-extra (airco koelen)
+    const zomerExtraJaar = aircoZomer;
+
+    // ---- Basisformule ----
+    const OPWEK_FACTOR = 2.2;       // Zomerdag is 2,2× gemiddelde dagopwek
+    const VERBRUIK_FACTOR = 1.6;    // Winterdag is 1,6× gemiddeld dagverbruik
+    const NET_DIRECT_FACTOR = 0.04; // 4% direct uit zonnepanelen 's winters
+
+    const gemOpwekDag = opgewekt / 365;
+    const directVerbrDag = Math.max(0, directVerbr) / 365;
+    const gemVerbruikDag = totVerbr / 365;
+
+    // ZOMER: zonneoverschot per topdag dat in batterij moet
+    //   + airco koelen correctie (extra dagverbruik in zomer)
+    const zomerBasis = (gemOpwekDag * OPWEK_FACTOR) - directVerbrDag;
+    const zomerCorrectie = zomerExtraJaar / 365; // extra zomerverbruik vermindert overschot
+    const zomerTheoretisch = Math.max(0, zomerBasis - zomerCorrectie);
+
+    // WINTER: gemiddelde winterdagverbruik dat batterij moet leveren
+    //   + extra winterverbruik door WP/EV/elek/airco-verwarmen
+    const winterBasis = (gemVerbruikDag * VERBRUIK_FACTOR) * (1 - NET_DIRECT_FACTOR);
+    const winterCorrectie = winterExtraJaar / 365; // extra dagverbruik in winter
+    const winterTheoretisch = winterBasis + winterCorrectie;
+
+    // Comfort-niveau toepassen (50% / 75% / 100% van theoretische capaciteit)
+    const zomerKwh  = zomerTheoretisch  * comfortFactor;
+    const winterKwh = winterTheoretisch * comfortFactor;
+
+    // Aanbevolen capaciteit = grootste van beide + 10% buffer
+    const grootste = Math.max(zomerKwh, winterKwh);
+    const aanbevolen = grootste * 1.1;
+
+    // Update UI
+    const kwh = (v) => num(v, 1).replace('.', ',');
+    $('zomerKwh').textContent = kwh(zomerKwh);
+    $('winterKwh').textContent = kwh(winterKwh);
+    $('aanbevolenKwh').textContent = kwh(aanbevolen);
+
+    // Uitleg-teksten per seizoen
+    const zomerFactoren = [];
+    if (zomerExtraJaar > 0) zomerFactoren.push('− airco koelen');
+    $('zomerUitleg').textContent = zomerFactoren.length > 0
+      ? `Zonneoverschot (opwek × 2,2 − direct verbruik) ${zomerFactoren.join(', ')}`
+      : `Zonneoverschot op topdag = opwek/dag × 2,2 − direct verbruik`;
+
+    const winterFactoren = [];
+    if (situatie.wp === 'hybride') winterFactoren.push('hybride warmtepomp');
+    if (situatie.wp === 'full') winterFactoren.push('volledig elektrische warmtepomp');
+    if (situatie.wp === 'elec-anders') winterFactoren.push('elektrische verwarming');
+    if (situatie.ev === 'nacht') winterFactoren.push('EV nachtladen');
+    if (aircoWinter > 0) winterFactoren.push('airco verwarmen');
+    $('winterUitleg').textContent = winterFactoren.length > 0
+      ? `Verbruik/dag × 1,6 + verzwaring door: ${winterFactoren.join(', ')}`
+      : `Winterdagverbruik = jaarverbruik/dag × 1,6 (winter is intensiever)`;
+
+    // Aanbeveling-tekst: welk seizoen is leidend?
+    let aanbevolenTekst;
+    if (winterKwh > zomerKwh * 1.2) {
+      aanbevolenTekst = `In jouw situatie is de winter leidend (${kwh(winterKwh)} kWh nodig). Een batterij van ${kwh(aanbevolen)} kWh kan ook 's nachts goedkope stroom inkopen voor overdag.`;
+    } else if (zomerKwh > winterKwh * 1.2) {
+      aanbevolenTekst = `In jouw situatie is de zomer leidend (${kwh(zomerKwh)} kWh nodig). Een batterij van ${kwh(aanbevolen)} kWh vangt het zonneoverschot maximaal op.`;
+    } else {
+      aanbevolenTekst = `Zomer en winter vragen ongeveer evenveel capaciteit. Een batterij van ${kwh(aanbevolen)} kWh dekt beide seizoenen goed af.`;
+    }
+    $('aanbevolenUitleg').textContent = aanbevolenTekst;
+
+    // --- Terugverdientijd ---
+    // Gebruik het ECHTE break-even cijfer uit het 20-jaars model (zelfde als sectie 7
+    // en het rendementsblok). Dit model rekent met inflatie, batterij-degradatie en
+    // onbalans-marktverzadiging - veel realistischer dan een lineaire benadering.
+    let tvtCash = 0;
+    if (geselecteerdeSamenstelling && prijsNaBtw > 0) {
+      const sam = geselecteerdeSamenstelling;
+      const cijfers = interpoleerCijfers(sam);
+      const be = breakEvenJaarInterpolated(sam, cijfers, prijsNaBtw);
+      tvtCash = be || 0;
+    }
+    $('tvtCash').textContent = tvtCash > 0 ? yr(tvtCash) : '-';
+
+    // TVT met financiering = (deel uit eigen geld) + (alle financieringslasten over 15 jaar)
+    // Het deel uit eigen geld = prijsNaBtw - teFinancieren
+    // (dus eigen inbreng + eventueel ongedekt restbedrag bij Warmtefonds cap)
+    // Alleen tonen als er financiering is opgegeven
+    if (eigenInbrengInvuld && offerte > 0 && geselecteerdeSamenstelling) {
+      const sam = geselecteerdeSamenstelling;
+      const cijfers = interpoleerCijfers(sam);
+      const uitEigenGeld = Math.max(0, prijsNaBtw - teFinancieren);
+      const totaleFinKosten = uitEigenGeld + (maandbedrag * 180);
+      // Break-even op de totale financieringskosten ipv puur netto investering
+      const beFin = breakEvenJaarInterpolated(sam, cijfers, totaleFinKosten);
+      $('tvtFin').textContent = beFin ? yr(beFin) : '-';
+    } else {
+      $('tvtFin').textContent = '-';
+    }
+  }
+
+  inputIds.forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+
+  // -------- Contract type switcher --------
+  function setContract(type) {
+    document.body.dataset.contract = type;
+    document.querySelectorAll('.seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.contract === type);
+    });
+
+    // Update hero tekst per contracttype
+    const eyebrow = $('heroEyebrowText');
+    const intro = $('heroIntro');
+    if (type === 'vast') {
+      eyebrow.textContent = 'Vanaf 2027 vervalt de salderingsregeling';
+      intro.textContent = 'Voor klanten met een vast of variabel contract vervalt vanaf 1 januari 2027 de salderingsregeling. Teruglevering wordt vrijwel waardeloos. Een thuisbatterij vermijdt die aanslag én verdient bij via slim laden/ontladen.';
+    } else {
+      eyebrow.textContent = 'Verdien bij met slim laden en ontladen';
+      intro.textContent = 'Met een dynamisch contract betaal je per uur de actuele marktprijs. Een thuisbatterij laadt op bij lage prijzen en ontlaadt bij hoge prijzen - dat levert direct geld op zonder afhankelijk te zijn van saldering.';
+    }
+    recalc();
+  }
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setContract(btn.dataset.contract));
+  });
+  // Init op vast/variabel
+  document.body.dataset.contract = 'vast';
+
+  // ============================================================
+  // WOONSITUATIE - airco / warmtepomp / EV / verwarming
+  // ============================================================
+  const situatie = {
+    airco: 'none',  // none | koel | warm | beide
+    wp:    'none',  // none | hybride | full | elec-anders (gecombineerd: hoofdverwarming)
+    ev:    'none'   // none | dag | nacht
+  };
+
+  document.querySelectorAll('.sit-opts').forEach(group => {
+    const groupName = group.dataset.group;
+    group.querySelectorAll('.sit-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // toggle active state in deze groep
+        group.querySelectorAll('.sit-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        situatie[groupName] = btn.dataset.val;
+        recalc();
+      });
+    });
+  });
+
+  // Comfortniveau is op 100% gezet (volledig Domogo-advies);
+  // batterij-modus (zelf/handel/beide) bepaalt nu de gebruiks-strategie.
+  const comfortFactor = 1.0;
+
+  // ============================================================
+  // FINANCIERINGS-KIEZER - Eigen invoer / SVn / Warmtefonds
+  // ============================================================
+  let finKeuze = 'eigen';
+
+  function updateFinKeuze() {
+    const renteEl = document.getElementById('renteBruto');
+    const hintEl  = document.getElementById('renteHint');
+    const wfToggle = document.getElementById('wfInkomenToggle');
+    const wfInkLaag = document.getElementById('wfInkomenLaag').checked;
+
+    // Toon/verberg de inkomens-toggle alleen bij Warmtefonds
+    wfToggle.style.display = (finKeuze === 'warmtefonds') ? '' : 'none';
+
+    if (finKeuze === 'svn') {
+      renteEl.value = '1.7';
+      renteEl.readOnly = true;
+      hintEl.textContent = 'Vast tarief SVn (peildatum april 2026)';
+    } else if (finKeuze === 'warmtefonds') {
+      renteEl.value = wfInkLaag ? '0.0' : '4.15';
+      renteEl.readOnly = true;
+      hintEl.textContent = wfInkLaag
+        ? '0% rente: gezamenlijk verzamelinkomen onder € 60.000'
+        : 'Gemiddeld tarief Warmtefonds (3,8 - 4,3%, peildatum april 2026)';
+    } else {
+      // eigen invoer
+      renteEl.readOnly = false;
+      hintEl.textContent = 'Pas zelf aan op basis van offerte van de financier';
+    }
+    recalc();
+  }
+
+  document.querySelectorAll('.finkeuze-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.finkeuze-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      finKeuze = btn.dataset.val;
+      updateFinKeuze();
+    });
+  });
+  document.getElementById('wfInkomenLaag').addEventListener('change', updateFinKeuze);
+
+  // ============================================================
+  // Een slimme batterij doet altijd ALLES: zelfconsumptie + EPEX + onbalans.
+  // Modi-keuze is afgeschaft - één geünificeerde berekening.
+  // ============================================================
+  // Update badge (indien aanwezig) naar consistente label
+  const _modusBadge = $('vkModusBadge');
+  if (_modusBadge) _modusBadge.textContent = 'slim';
+
+  recalc();
+
+  // ============================================================
+  // NAW gegevens - invoer, status, opslaan/wissen/printen
+  // ============================================================
+  const nawIds = ['nawNaam','nawAdres','nawPostcode','nawPlaats','nawTel','nawEmail'];
+  const LS_KEY = 'sig-thuisbatterij-naw';
+
+  function nawData() {
+    const d = {};
+    nawIds.forEach(id => { d[id] = ($(id).value || '').trim(); });
+    return d;
+  }
+
+  function updateNawStatus() {
+    const d = nawData();
+    const filledCount = Object.values(d).filter(v => v.length > 0).length;
+    const status = $('nawStatus');
+    if (filledCount === 0) {
+      status.textContent = 'Niet ingevuld';
+      status.classList.remove('filled');
+    } else if (filledCount < nawIds.length) {
+      status.textContent = `${filledCount}/${nawIds.length} velden`;
+      status.classList.remove('filled');
+    } else {
+      status.textContent = 'Compleet';
+      status.classList.add('filled');
+    }
+  }
+
+  function saveNaw() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(nawData())); } catch(e) {}
+  }
+
+  function loadNaw() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      nawIds.forEach(id => { if (d[id]) $(id).value = d[id]; });
+    } catch(e) {}
+  }
+
+  function preparePrintNaw() {
+    const d = nawData();
+    $('prNaam').textContent   = d.nawNaam || '-';
+    $('prTel').textContent    = d.nawTel || '-';
+    $('prAdres').textContent  = d.nawAdres || '-';
+    $('prEmail').textContent  = d.nawEmail || '-';
+    const pp = [d.nawPostcode, d.nawPlaats].filter(Boolean).join('  ');
+    $('prPlaats').textContent = pp || '-';
+
+    // Datum in document-header (beide pagina's)
+    const datumStr = new Date().toLocaleDateString('nl-NL', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+    $('pdhDatum').textContent = datumStr;
+    const datum2 = $('pdhDatum2');
+    if (datum2) datum2.textContent = datumStr;
+
+    // Helper om waardes uit live DOM over te zetten (strip "€ " en spaties)
+    const passVal = (srcId, dstId) => {
+      const src = document.getElementById(srcId);
+      const dst = document.getElementById(dstId);
+      if (!src || !dst) return;
+      let v = src.textContent.trim().replace(/^€\s*/, '').replace(/\s+jaar$/, '');
+      dst.textContent = v || '-';
+    };
+
+    // === HERO BESPARING ===
+    passVal('bespMaxJaar', 'phJaar');
+    passVal('bespMaxMnd',  'phMnd');
+    passVal('tvtCash',     'phTvt');
+
+    // === GEKOZEN SAMENSTELLING ===
+    if (geselecteerdeSamenstelling) {
+      const sam = geselecteerdeSamenstelling;
+      const cijfers = interpoleerCijfers(sam);
+      const niveau = beschrijfNiveau(cijfers.score);
+
+      $('prOmvormer').textContent = sam.omv.toString().replace('.', ',');
+      $('prBatterij').textContent = sam.bat.toString().replace('.', ',');
+      $('prNiveau').textContent   = niveau;
+      $('prSamLabel').textContent = sam.label;
+
+      // Jaar 1 componenten
+      $('prZc').textContent    = formatEur0(cijfers.zc);
+      $('prEpex').textContent  = formatEur0(cijfers.epex);
+      $('prOnb').textContent   = formatEur0(sam.onbalans);
+      $('prTotJ1').textContent = formatEur0(cijfers.zc + cijfers.epex + sam.onbalans);
+
+      // 20-jaars rendement
+      const r = bereken20jrInterpolated(sam, cijfers);
+      $('prCum10').textContent = formatEur0(r.cumJ10);
+      $('prCum20').textContent = formatEur0(r.cumJ20);
+
+      // Break-even en multiplier op basis van EFFECTIEVE prijs (na btw-teruggave)
+      const offerte = parseFloat($('offerte').value) || 0;
+      if (offerte > 0) {
+        const btw = offerte - offerte / 1.21;
+        const btwTeruggave = Math.min(btw, 2495);
+        const effectievePrijs = Math.max(0, offerte - btwTeruggave);
+        
+        const be = breakEvenJaarInterpolated(sam, cijfers, effectievePrijs);
+        $('prBE').textContent = be ? be.toFixed(1).replace('.', ',') : '>20';
+        const mult = r.cumJ20 / effectievePrijs;
+        $('prMult2').textContent = mult.toFixed(1).replace('.', ',');
+        $('phMult').textContent = mult.toFixed(1).replace('.', ',');
+        const nettoWinst = r.cumJ20 - effectievePrijs;
+        $('prNettoWinst').textContent = formatEur0(nettoWinst);
+      } else {
+        $('prBE').textContent = '-';
+        $('prMult2').textContent = '-';
+        $('phMult').textContent = '-';
+        $('prNettoWinst').textContent = '-';
+      }
+    } else {
+      // Geen samenstelling gekozen: laat dashes staan
+      ['prOmvormer','prBatterij','prNiveau','prSamLabel','prZc','prEpex','prOnb','prTotJ1',
+       'prBE','prCum10','prCum20','prMult2','prNettoWinst','phMult'].forEach(id => {
+        const el = $(id); if (el) el.textContent = '-';
+      });
+    }
+
+    // === INVESTERING + FINANCIERING ===
+    const offerteVal = parseFloat($('offerte').value) || 0;
+    $('prOfferte').textContent = offerteVal > 0 ? formatEur(offerteVal) : '-';
+
+    const btwTerugVal = parseFloat($('btwTeruggave').value.replace(/\./g, '').replace(',', '.')) || 0;
+    $('prBtwTerug').textContent = btwTerugVal > 0 ? formatEur(btwTerugVal) : '-';
+
+    const prijsNaBtwVal = parseFloat($('prijsNaBtw').value.replace(/\./g, '').replace(',', '.')) || 0;
+    $('prPrijsNaBtw').textContent = prijsNaBtwVal > 0 ? formatEur(prijsNaBtwVal) : '-';
+
+    // Financiering: alleen tonen als eigen inbreng is ingevuld
+    const eigenRaw = $('eigenInbreng').value;
+    const heeftFin = eigenRaw !== '' && eigenRaw !== null && offerteVal > 0;
+    
+    if (heeftFin) {
+      $('prFinRow1').style.display = '';
+      $('prFinRow2').style.display = '';
+      $('prFinRow3').style.display = '';
+      $('prEigen').textContent = formatEur(parseFloat(eigenRaw) || 0);
+      const teFinVal = parseFloat($('teFinancieren').value.replace(/\./g, '').replace(',', '.')) || 0;
+      $('prTeFin').textContent = formatEur(teFinVal);
+      const maandVal = parseFloat($('maandbedrag').value.replace(/\./g, '').replace(',', '.')) || 0;
+      $('prMaand').textContent = formatEur(maandVal);
+      $('prRente').textContent = ($('renteBruto').value || '4,0').replace('.', ',');
+    } else {
+      $('prFinRow1').style.display = 'none';
+      $('prFinRow2').style.display = 'none';
+      $('prFinRow3').style.display = 'none';
+    }
+
+    // === WOONSITUATIE COMPACT ===
+    $('prOpgewekt').textContent = formatNum(parseFloat($('opgewekt').value) || 0);
+    $('prTeruglev').textContent = formatNum(parseFloat($('teruglevering').value) || 0);
+    $('prVerbruik').textContent = formatNum(parseFloat($('verbruik').value) || 0);
+
+    const wpLabels = {
+      none: 'Gas (CV-ketel)',
+      hybride: 'Hybride warmtepomp',
+      full: 'Volledig elektrische warmtepomp',
+      'elec-anders': 'Anders elektrisch'
+    };
+    const evLabels = { none: 'Geen', dag: 'Overdag laden', nacht: "'s Nachts laden" };
+    $('prWp').textContent = wpLabels[situatie.wp] || 'Gas (CV-ketel)';
+    $('prEv').textContent = evLabels[situatie.ev] || 'Geen';
+  }
+
+  // Helper format-functies (worden door preparePrintNaw gebruikt)
+  function formatEur0(n) {
+    return Math.round(n).toLocaleString('nl-NL');
+  }
+  function formatEur(n) {
+    return n.toLocaleString('nl-NL', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  }
+  function formatNum(n) {
+    return Math.round(n).toLocaleString('nl-NL');
+  }
+
+  // Bind NAW inputs
+  nawIds.forEach(id => {
+    $(id).addEventListener('input', () => {
+      updateNawStatus();
+      saveNaw();
+    });
+  });
+
+  // Postcode auto-formatting: 1234ab -> 1234 AB
+  $('nawPostcode').addEventListener('blur', (e) => {
+    const v = e.target.value.replace(/\s+/g, '').toUpperCase();
+    const m = v.match(/^(\d{4})([A-Z]{2})$/);
+    if (m) e.target.value = `${m[1]} ${m[2]}`;
+  });
+
+  // Wissen
+  $('nawClear').addEventListener('click', () => {
+    if (!confirm('Alle klantgegevens wissen?')) return;
+    nawIds.forEach(id => { $(id).value = ''; });
+    try { localStorage.removeItem(LS_KEY); } catch(e) {}
+    updateNawStatus();
+  });
+
+  // Printen / PDF
+  $('nawPrint').addEventListener('click', () => {
+    preparePrintNaw();
+
+    // Bestandsnaam van de PDF baseren op klantnaam.
+    // Browsers gebruiken document.title als default download-naam.
+    const d = nawData();
+    const origTitle = document.title;
+    const safeName = (d.nawNaam || 'klant')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // accenten weg
+      .replace(/[^a-zA-Z0-9\s-]/g, '')                  // alleen letters/cijfers/spaties
+      .trim()
+      .replace(/\s+/g, '-');                            // spaties -> streep
+    const safeNameFinal = safeName || 'klant';
+    document.title = `${safeNameFinal}-thuisbatterij-overzicht`;
+
+    // Herstel titel nadat printdialoog gesloten is
+    const restore = () => {
+      document.title = origTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    // Fallback voor browsers zonder afterprint event
+    setTimeout(restore, 60000);
+
+    setTimeout(() => window.print(), 50);
+  });
+
+
+  // ============================================================
+  // SAMENSTELLING-SELECTOR (Solar Installatie Groep)
+  // Gekoppeld aan profiel, situatie en woonsituatie
+  // ============================================================
+
+  // 10 samenstellingen met opbrengst-data per profiel
+  // Format per profiel: { zc: zelfconsumptie jaar 1, epex: EPEX day-ahead jaar 1 }
+  // onbalans = theoretisch model: plafond €2.000 × (1 - exp(-kWh/25)) × c-rate-boost × fase-factor
+  // Eerlijker dan ruwe medianen uit kleine steekproeven; gevalideerd tegen DNV/CE Delft literatuur
+  const SAMENSTELLINGEN = [
+    { label: '1-Fase GoodWe 3,6 kW + 10 kWh',  omv: 3.6,  bat: 10,
+      onbalans: 585,
+      P1: { zc: 634, epex: 147 },  P2: { zc: 1085, epex: 108 },  P3: { zc: 1799, epex: 51 } },
+    { label: '3-Fase Solis 5 kW + 10 kWh',     omv: 5.0,  bat: 10,
+      onbalans: 725,
+      P1: { zc: 623, epex: 150 },  P2: { zc: 1066, epex: 114 },  P3: { zc: 1757, epex: 67 } },
+    { label: '3-Fase Solis 8 kW + 20 kWh',     omv: 8.0,  bat: 20,
+      onbalans: 1167,
+      P1: { zc: 654, epex: 329 },  P2: { zc: 1191, epex: 285 },  P3: { zc: 2064, epex: 194 } },
+    { label: '3-Fase Solis 8 kW + 23 kWh',     omv: 8.0,  bat: 23,
+      onbalans: 1250,
+      P1: { zc: 654, epex: 376 },  P2: { zc: 1201, epex: 333 },  P3: { zc: 2096, epex: 241 } },
+    { label: '3-Fase Solis 10 kW + 23 kWh',    omv: 10.0, bat: 23,
+      onbalans: 1292,
+      P1: { zc: 654, epex: 383 },  P2: { zc: 1204, epex: 338 },  P3: { zc: 2106, epex: 247 } },
+    { label: '3-Fase Solis 8 kW + 30,7 kWh',   omv: 8.0,  bat: 30.7,
+      onbalans: 1420,
+      P1: { zc: 666, epex: 461 },  P2: { zc: 1232, epex: 421 },  P3: { zc: 2219, epex: 326 } },
+    { label: '3-Fase Solis 10 kW + 30,7 kWh',  omv: 10.0, bat: 30.7,
+      onbalans: 1457,
+      P1: { zc: 666, epex: 509 },  P2: { zc: 1233, epex: 467 },  P3: { zc: 2234, epex: 368 } },
+    { label: '3-Fase Solis 10 kW + 38,4 kWh',  omv: 10.0, bat: 38.4,
+      onbalans: 1576,
+      P1: { zc: 666, epex: 577 },  P2: { zc: 1233, epex: 540 },  P3: { zc: 2286, epex: 443 } },
+    { label: '3-Fase Solis 10 kW + 46,1 kWh',  omv: 10.0, bat: 46.1,
+      onbalans: 1684,
+      P1: { zc: 673, epex: 636 },  P2: { zc: 1247, epex: 601 },  P3: { zc: 2342, epex: 507 } },
+    { label: '3-Fase Solis 20 kW + 61,4 kWh',  omv: 20.0, bat: 61.4,
+      onbalans: 1884,
+      P1: { zc: 666, epex: 1038 }, P2: { zc: 1234, epex: 999 },  P3: { zc: 2327, epex: 903 } },
+  ];
+
+  // Model-parameters
+  const INFL = 0.03;
+  const ANALYSE_PERIODE = 20;
+
+  function capZc(jaar) {
+    const cycli = 365 * jaar;
+    if (cycli <= 6000) return 1.0 - 0.20 * (cycli / 6000);
+    const extra = cycli - 6000;
+    return Math.max(0.65, 0.80 - 0.10 * Math.min(extra / 4000, 1.0));
+  }
+  function capH(jaar) {
+    const cycli = 584 * jaar;
+    return Math.max(0.65, 1.0 - 0.30 * Math.min(cycli / 10000, 1.0));
+  }
+  function onbalansMarktfactor(jaar) {
+    if (jaar >= 10) return 0.35;
+    return 1.0 - (1.0 - 0.35) * ((jaar - 1) / 9);
+  }
+
+  // Bereken 20-jaars cumulatief voor een gegeven samenstelling + profiel
+  // (representatieve indicatie - gebruikt branchgemiddelde startwaarden)
+  function bereken20jr(sam, profiel) {
+    const p = sam[profiel];
+    if (!p) return null;
+    const onbalans = sam.onbalans;
+    
+    let cum = 0;
+    let breakEven = null;
+    let cumJ10 = 0, cumJ20 = 0;
+    
+    for (let j = 1; j <= 20; j++) {
+      const infl = Math.pow(1 + INFL, j - 1);
+      const cap = capH(j);
+      const mf = onbalansMarktfactor(j);
+      
+      const zc_j  = p.zc * infl * cap;
+      const epex_j = p.epex * infl * cap;
+      const onb_j = onbalans * infl * mf * cap;
+      const jt = zc_j + epex_j + onb_j;
+      
+      cum += jt;
+      
+      // Break-even: wanneer cum >= investering (gebruik indicatieve investering, niet bekend)
+      // Voor break-even hebben we offerteprijs nodig - skip dit hier
+      
+      if (j === 10) cumJ10 = cum;
+      if (j === 20) cumJ20 = cum;
+    }
+    
+    return {
+      cumJ10: cumJ10,
+      cumJ20: cumJ20,
+      onbalansMediaan: onbalans,
+      zcJ1: p.zc,
+      epexJ1: p.epex,
+      totaalJ1: p.zc + p.epex + onbalans
+    };
+  }
+
+  // Bereken break-even op basis van offerteprijs uit input (kan leeg zijn)
+  function breakEvenJaar(sam, profiel, investering) {
+    if (!investering || investering <= 0) return null;
+    const p = sam[profiel];
+    if (!p) return null;
+    const onbalans = sam.onbalans;
+    
+    let cum = 0;
+    for (let j = 1; j <= 20; j++) {
+      const infl = Math.pow(1 + INFL, j - 1);
+      const cap = capH(j);
+      const mf = onbalansMarktfactor(j);
+      
+      const jt = p.zc * infl * cap + p.epex * infl * cap + onbalans * infl * mf * cap;
+      const prevCum = cum;
+      cum += jt;
+      
+      if (cum >= investering) {
+        const frac = (investering - prevCum) / jt;
+        return j - 1 + frac;
+      }
+    }
+    return null;
+  }
+
+  // Identiek aan bereken20jr maar werkt met geinterpoleerde startwaarden ipv P1/P2/P3 keuze
+  function bereken20jrInterpolated(sam, cijfers) {
+    const onbalans = sam.onbalans;
+    let cum = 0;
+    let cumJ10 = 0, cumJ20 = 0;
+    
+    for (let j = 1; j <= 20; j++) {
+      const infl = Math.pow(1 + INFL, j - 1);
+      const cap = capH(j);
+      const mf = onbalansMarktfactor(j);
+      
+      const jt = cijfers.zc * infl * cap + cijfers.epex * infl * cap + onbalans * infl * mf * cap;
+      cum += jt;
+      
+      if (j === 10) cumJ10 = cum;
+      if (j === 20) cumJ20 = cum;
+    }
+    
+    return { cumJ10: cumJ10, cumJ20: cumJ20 };
+  }
+
+  // Break-even met geinterpoleerde startwaarden
+  function breakEvenJaarInterpolated(sam, cijfers, investering) {
+    if (!investering || investering <= 0) return null;
+    const onbalans = sam.onbalans;
+    
+    let cum = 0;
+    for (let j = 1; j <= 20; j++) {
+      const infl = Math.pow(1 + INFL, j - 1);
+      const cap = capH(j);
+      const mf = onbalansMarktfactor(j);
+      
+      const jt = cijfers.zc * infl * cap + cijfers.epex * infl * cap + onbalans * infl * mf * cap;
+      const prevCum = cum;
+      cum += jt;
+      
+      if (cum >= investering) {
+        const frac = (investering - prevCum) / jt;
+        return j - 1 + frac;
+      }
+    }
+    return null;
+  }
+
+  // Bepaal een score (0 tot ~1.5) op basis van woonsituatie.
+  // Score 0 = puur gas-CV, geen WP/EV/airco → P1
+  // Score ~0.5 = midden-categorie (hybride WP + EV nacht) → P2
+  // Score 1.5+ = full electric → P3
+  // Scores ertussenin geven een lineair geinterpoleerd cijfer.
+  function bepaalSituatieScore() {
+    let score = 0;
+    // Airco
+    if (situatie.airco === 'koel') score += 0.10;
+    else if (situatie.airco === 'warm') score += 0.15;
+    else if (situatie.airco === 'beide') score += 0.20;
+    // Hoofdverwarming (gecombineerd: was warmtepomp + hoofdverwarming)
+    if (situatie.wp === 'hybride') score += 0.65;         // Hybride warmtepomp
+    else if (situatie.wp === 'full') score += 1.20;       // Volledig elektrische WP
+    else if (situatie.wp === 'elec-anders') score += 0.50; // Anders elektrisch (infrarood, stadsverwarming)
+    // EV
+    if (situatie.ev === 'dag') score += 0.05;
+    else if (situatie.ev === 'nacht') score += 0.15;
+    return score;
+  }
+
+  // Geef een korte beschrijving van het verbruiksniveau passend bij de score
+  function beschrijfNiveau(score) {
+    if (score < 0.15) return 'Laag (gas-CV)';
+    if (score < 0.50) return 'Laag-midden';
+    if (score < 0.85) return 'Midden';
+    if (score < 1.20) return 'Midden-hoog';
+    return 'Hoog (all-electric)';
+  }
+
+  // Interpoleer zelfconsumptie en EPEX uit P1/P2/P3 datapunten van een samenstelling
+  // op basis van situatie-score. Returnt { zc, epex }.
+  function interpoleerCijfers(sam) {
+    const score = bepaalSituatieScore();
+    const P1 = sam.P1, P2 = sam.P2, P3 = sam.P3;
+    
+    let zc, epex;
+    if (score <= 0.5) {
+      // P1 -> P2 lineair
+      const t = score / 0.5;
+      zc = P1.zc + t * (P2.zc - P1.zc);
+      epex = P1.epex + t * (P2.epex - P1.epex);
+    } else {
+      // P2 -> P3 lineair, capped op P3 vanaf score 1.5
+      const t = Math.min(1.0, (score - 0.5) / 1.0);
+      zc = P2.zc + t * (P3.zc - P2.zc);
+      epex = P2.epex + t * (P3.epex - P2.epex);
+    }
+    return { zc: zc, epex: epex, score: score };
+  }
+
+  // State (declaraties staan bovenaan)
+
+  // Dropdown listener
+  const configSelect = document.getElementById('configSelect');
+  if (configSelect) {
+    configSelect.addEventListener('change', () => {
+      const idx = parseInt(configSelect.value);
+      if (isNaN(idx) || idx < 0 || idx >= SAMENSTELLINGEN.length) {
+        geselecteerdeSamenstelling = null;
+        document.getElementById('configResultaat').style.display = 'none';
+        updateOnbHero(); // Reset hero-tegel naar fallback
+        updateRendementBlock(); // Reset rendement-block naar leeg-staat
+        return;
+      }
+      geselecteerdeSamenstelling = SAMENSTELLINGEN[idx];
+      updateConfigResultaat();
+    });
+  }
+
+  // Update resultaten op basis van keuze
+  function updateConfigResultaat() {
+    if (!geselecteerdeSamenstelling) return;
+    
+    const sam = geselecteerdeSamenstelling;
+    
+    // Bereken geinterpoleerde cijfers op basis van woonsituatie
+    const cijfers = interpoleerCijfers(sam);
+    const niveau = beschrijfNiveau(cijfers.score);
+    
+    // Toon het resultaat-paneel
+    document.getElementById('configResultaat').style.display = 'block';
+    
+    // Header specs
+    document.getElementById('configResultNaam').textContent = sam.label;
+    document.getElementById('configOmvormer').textContent = sam.omv.toString().replace('.', ',');
+    document.getElementById('configBatterij').textContent = sam.bat.toString().replace('.', ',');
+    document.getElementById('configProfiel').textContent = niveau;
+    
+    // Jaar 1 componenten - geinterpoleerd uit woonsituatie
+    const totaalJ1 = cijfers.zc + cijfers.epex + sam.onbalans;
+    document.getElementById('configZc').textContent = eur0(cijfers.zc);
+    document.getElementById('configEpex').textContent = eur0(cijfers.epex);
+    document.getElementById('configOnbalans').textContent = eur0(sam.onbalans);
+    document.getElementById('configTotaalJ1').textContent = eur0(totaalJ1);
+    
+    // 20-jaars (met geinterpoleerde startwaarden)
+    const r = bereken20jrInterpolated(sam, cijfers);
+    document.getElementById('configJ10').textContent = eur0(r.cumJ10);
+    document.getElementById('configJ20').textContent = eur0(r.cumJ20);
+    
+    // Break-even en multiplier op basis van effectieve prijs (na btw-teruggave)
+    const offerteInput = document.getElementById('offerte');
+    const offerte = offerteInput ? parseFloat(offerteInput.value) || 0 : 0;
+    
+    if (offerte > 0) {
+      const btw = offerte - offerte / 1.21;
+      const btwTeruggave = Math.min(btw, 2495);
+      const effectievePrijs = Math.max(0, offerte - btwTeruggave);
+      
+      const be = breakEvenJaarInterpolated(sam, cijfers, effectievePrijs);
+      document.getElementById('configBE').textContent = be ? be.toFixed(1).replace('.', ',') : '>20';
+      const mult = r.cumJ20 / effectievePrijs;
+      document.getElementById('configMult').textContent = mult.toFixed(1).replace('.', ',');
+    } else {
+      document.getElementById('configBE').textContent = '-';
+      document.getElementById('configMult').textContent = '-';
+    }
+
+    // Update hero-tegel onbalansmarkt sectie (Sectie 8)
+    updateOnbHero();
+    // Update 20-jaars rendement-block (Sectie 9)
+    updateRendementBlock();
+  }
+
+  // Update de compacte hero-tegel in de onbalansmarkt-sectie
+  function updateOnbHero() {
+    const heroEl = document.getElementById('onbHero');
+    const labelEl = document.getElementById('onbHeroLabel');
+    const valueEl = document.getElementById('onbHeroValue');
+    const subEl = document.getElementById('onbHeroSub');
+    if (!heroEl || !labelEl || !valueEl || !subEl) return;
+
+    if (geselecteerdeSamenstelling) {
+      const sam = geselecteerdeSamenstelling;
+      const cleanLabel = sam.label.replace('1-Fase GoodWe ', '').replace('3-Fase Solis ', '').replace(' kW', '\u00a0kW').replace(' kWh', '\u00a0kWh');
+
+      heroEl.classList.add('onb-hero-specifiek');
+      labelEl.textContent = `Verwachte opbrengst voor ${cleanLabel}`;
+      valueEl.textContent = eur0(sam.onbalans);
+      subEl.textContent = `Theoretisch model op basis van batterij-capaciteit (${sam.bat} kWh) en omvormer-snelheid (${sam.omv} kW), gevalideerd tegen onbalansmarkt.com 2025. Dit komt bovenop de zelfconsumptie- en EPEX-handelsopbrengst.`;
+    } else {
+      heroEl.classList.remove('onb-hero-specifiek');
+      labelEl.textContent = 'Gemiddeld over alle 661 installaties (referentie)';
+      valueEl.textContent = '€ 604';
+      subEl.textContent = 'Kies hierboven een samenstelling voor jouw verwachte opbrengst.';
+    }
+  }
+
+  // Update 20-jaars rendement-block (Sectie 9) - dynamisch op basis van keuze
+  function updateRendementBlock() {
+    const leegEl = document.getElementById('rendementLeeg');
+    const cardEl = document.getElementById('rendementCard');
+    if (!leegEl || !cardEl) return;
+
+    const sam = geselecteerdeSamenstelling;
+    const offerteInput = document.getElementById('offerte');
+    const offerte = offerteInput ? parseFloat(offerteInput.value) || 0 : 0;
+
+    // Bereken btw-teruggave en effectieve prijs (= werkelijke investering)
+    const btw = offerte > 0 ? (offerte - offerte / 1.21) : 0;
+    const btwTeruggave = Math.min(btw, 2495);
+    const effectievePrijs = Math.max(0, offerte - btwTeruggave);
+
+    // Zonder samenstelling OF zonder offerte: toon leeg-staat
+    if (!sam || offerte <= 0) {
+      leegEl.style.display = '';
+      cardEl.style.display = 'none';
+      // Update tekst leeg-staat afhankelijk van wat er ontbreekt
+      const strongEl = leegEl.querySelector('strong');
+      const pEl = leegEl.querySelector('p');
+      if (!sam) {
+        strongEl.textContent = 'Kies eerst een samenstelling';
+        pEl.textContent = 'Selecteer hierboven een samenstelling en vul de offerteprijs in om jouw persoonlijke 20-jaars rendement te zien.';
+      } else {
+        strongEl.textContent = 'Vul de offerteprijs in';
+        pEl.textContent = 'Voer in het volgende blok de offerteprijs in om de break-even en multiplier voor jouw situatie te berekenen.';
+      }
+      return;
+    }
+
+    // Toon volledige weergave
+    leegEl.style.display = 'none';
+    cardEl.style.display = '';
+
+    const cijfers = interpoleerCijfers(sam);
+    const r = bereken20jrInterpolated(sam, cijfers);
+    // BELANGRIJK: rekenen met effectieve prijs (na btw-teruggave) - dat is de werkelijke investering
+    const be = breakEvenJaarInterpolated(sam, cijfers, effectievePrijs);
+    const mult = r.cumJ20 / effectievePrijs;
+    const nettoWinst = r.cumJ20 - effectievePrijs;
+
+    // Titel: samenstelling-label + effectieve investering
+    const cleanLabel = sam.label.replace('1-Fase GoodWe ', '').replace('3-Fase Solis ', '');
+    document.getElementById('rsTitel').textContent =
+      `${cleanLabel} - netto investering € ${eur0(effectievePrijs).replace('€ ','')}`;
+
+    document.getElementById('rsMult').textContent = mult.toFixed(1).replace('.', ',');
+    document.getElementById('rsMultText').textContent = mult.toFixed(1).replace('.', ',');
+    document.getElementById('rsBE').textContent = be ? be.toFixed(1).replace('.', ',') : '>20';
+    document.getElementById('rsNetto').textContent = eur0(nettoWinst).replace('€ ', '');
+    document.getElementById('rsJ10').textContent = eur0(r.cumJ10).replace('€ ', '');
+    document.getElementById('rsJ20').textContent = eur0(r.cumJ20).replace('€ ', '');
+  }
+
+  // Herbereken als woonsituatie verandert (auto-detect)
+  document.querySelectorAll('.sit-opts .sit-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Wacht een tick zodat situatie object is bijgewerkt (gebeurt door bestaande handler)
+      setTimeout(updateConfigResultaat, 10);
+    });
+  });
+
+  // Herbereken als offerte-prijs verandert
+  const offerteEl = document.getElementById('offerte');
+  if (offerteEl) {
+    offerteEl.addEventListener('input', updateConfigResultaat);
+  }
+
+
+  loadNaw();
+  updateNawStatus();
+})();
+</script>
+
+</body>
+</html>
